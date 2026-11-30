@@ -51,7 +51,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="auth-page">
+    <section className="auth-page">
       <h1>Create account</h1>
       <p className="auth-subtitle">Fill in your details to get started.</p>
 
@@ -119,6 +119,6 @@ export default function RegisterPage() {
           {submitting ? 'Registering...' : 'Register'}
         </button>
       </form>
-    </main>
+    </section>
   );
 }

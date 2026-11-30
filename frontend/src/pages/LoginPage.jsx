@@ -39,7 +39,7 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="auth-page">
+    <section className="auth-page">
       <h1>Log in</h1>
       <p className="auth-subtitle">Welcome back. Enter your details to continue.</p>
 
@@ -70,6 +70,6 @@ export default function LoginPage() {
           {submitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
-    </main>
+    </section>
   );
 }
