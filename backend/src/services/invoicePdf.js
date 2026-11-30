@@ -26,6 +26,34 @@ function buildInvoiceData(order, customerName) {
   };
 }
 
+// Find a fitting prefix without shaping the text again for every new letter.
+// First double the candidate length, then narrow down the last fitting length.
+function fittingPrefix(characters, offset, font, size, width) {
+  const remaining = characters.length - offset;
+  const fits = (length) => font.widthOfTextAtSize(
+    characters.slice(offset, offset + length).join(''), size
+  ) <= width;
+
+  let low = 1;
+  let high = 1;
+  while (high < remaining && fits(high)) {
+    low = high;
+    high = Math.min(high * 2, remaining);
+  }
+
+  let length = 1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    if (fits(middle)) {
+      length = middle;
+      low = middle + 1;
+    } else {
+      high = middle - 1;
+    }
+  }
+  return length;
+}
+
 // Wrap text by measured font width, including a single long word without spaces.
 // User text is always drawn as text, never interpreted as HTML or PDF commands.
 function wrapText(value, font, size, width) {
@@ -36,18 +64,21 @@ function wrapText(value, font, size, width) {
     let line = '';
     for (const word of paragraph.split(/\s+/).filter(Boolean)) {
       const candidate = line ? `${line} ${word}` : word;
-      if (font.widthOfTextAtSize(candidate, size) <= width) {
+      // Do not ask the font engine to shape a whole multi-thousand-letter word.
+      // Normal words use the fast path; long ones are measured in prefixes below.
+      if (word.length <= 128 && font.widthOfTextAtSize(candidate, size) <= width) {
         line = candidate;
         continue;
       }
       if (line) lines.push(line);
-      line = '';
-      for (const character of word) {
-        if (line && font.widthOfTextAtSize(line + character, size) > width) {
-          lines.push(line);
-          line = '';
-        }
-        line += character;
+      // Code points keep a Unicode character together when splitting a word.
+      const characters = Array.from(word);
+      let offset = 0;
+      while (offset < characters.length) {
+        const length = fittingPrefix(characters, offset, font, size, width);
+        line = characters.slice(offset, offset + length).join('');
+        offset += length;
+        if (offset < characters.length) lines.push(line);
       }
     }
     lines.push(line);
@@ -120,4 +151,4 @@ async function generateInvoicePdf(order, customerName) {
   return Buffer.from(await pdf.save());
 }
 
-module.exports = { buildInvoiceData, generateInvoicePdf };
+module.exports = { buildInvoiceData, generateInvoicePdf, wrapText };

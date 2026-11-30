@@ -1,5 +1,5 @@
 const { PDFDocument, PDFName } = require('pdf-lib');
-const { buildInvoiceData, generateInvoicePdf } = require('../../../src/services/invoicePdf');
+const { buildInvoiceData, generateInvoicePdf, wrapText } = require('../../../src/services/invoicePdf');
 
 const ORDER_ID = '672b00000000000000000001';
 const order = () => ({
@@ -71,6 +71,39 @@ describe('invoice data', () => {
     const current = buildInvoiceData(saved);
     expect(current.number).toBe(original.number);
     expect(current.date).toBe(original.date);
+  });
+});
+
+describe('invoice text wrapping', () => {
+  // A fixed-width font makes line lengths predictable without creating a PDF.
+  const font = () => ({ widthOfTextAtSize: jest.fn((text) => Array.from(text).length) });
+
+  test('wraps at spaces and preserves explicit line breaks', () => {
+    expect(wrapText('one two three\nfour', font(), 11, 7)).toEqual(['one two', 'three', 'four']);
+  });
+
+  test('splits a long word without losing characters or overflowing the width', () => {
+    const word = 'LongAddress'.repeat(400);
+    const lines = wrapText(word, font(), 11, 80);
+    expect(lines.join('')).toBe(word);
+    expect(lines.every((line) => line.length > 0 && line.length <= 80)).toBe(true);
+  });
+
+  test('avoids repeatedly measuring every growing character prefix', () => {
+    const measuredFont = font();
+    const word = 'LongAddress'.repeat(400);
+    wrapText(word, measuredFont, 11, 80);
+    const measuredCharacters = measuredFont.widthOfTextAtSize.mock.calls
+      .reduce((total, [text]) => total + text.length, 0);
+    // A work bound is deterministic on both laptops and slow CI runners.
+    // The previous character-by-character loop exceeds this bound.
+    expect(measuredCharacters).toBeLessThan(word.length * 20);
+    expect(measuredFont.widthOfTextAtSize.mock.calls.every(([text]) => text.length <= 256))
+      .toBe(true);
+  });
+
+  test('keeps Unicode code points together when splitting a word', () => {
+    expect(wrapText('ğ😀ş😀ı', font(), 11, 2)).toEqual(['ğ😀', 'ş😀', 'ı']);
   });
 });
 
