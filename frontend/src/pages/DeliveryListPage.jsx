@@ -22,9 +22,9 @@ function DeliveryRow({ delivery, saving, error, onAdvance }) {
 
   return (
     <tr>
-      <td>{delivery.deliveryId}</td>
-      <td>{delivery.customerId}</td>
-      <td>
+      <td className="delivery-id">{delivery.deliveryId}</td>
+      <td className="delivery-id">{delivery.customerId}</td>
+      <td className="delivery-id">
         {delivery.productId}
         {delivery.productName && <span className="delivery-product-name">{delivery.productName}</span>}
       </td>
