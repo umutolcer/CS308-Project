@@ -28,7 +28,7 @@ export default function App() {
           <Route path="register" element={<RegisterPage />} />
           <Route path="cart" element={<CartPage />} />
           <Route
-            path="pm/deliveries"
+            path="manager/deliveries"
             element={
               <RequireRole roles={['product_manager']}>
                 <DeliveryListPage />

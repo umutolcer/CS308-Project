@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { describe, expect, test, vi } from 'vitest';
 
 import RequireRole from '../../src/auth/RequireRole';
@@ -10,20 +10,32 @@ vi.mock('../../src/auth/authContext', () => ({
   useAuth: () => authState.value,
 }));
 
+// Shows where the login page would send the user back to
+function LoginStub() {
+  const { state } = useLocation();
+  return (
+    <>
+      <h1>Login page</h1>
+      <p>Back to {state?.from?.pathname}</p>
+    </>
+  );
+}
+
 function renderProtectedPage(auth) {
   authState.value = auth;
   return render(
-    <MemoryRouter initialEntries={['/pm/deliveries']}>
+    <MemoryRouter initialEntries={['/manager/deliveries']}>
       <Routes>
         <Route
-          path="/pm/deliveries"
+          path="/manager/deliveries"
           element={
             <RequireRole roles={['product_manager']}>
               <h1>Delivery list</h1>
             </RequireRole>
           }
         />
-        <Route path="/login" element={<h1>Login page</h1>} />
+        <Route path="/login" element={<LoginStub />} />
+        <Route path="/" element={<h1>Home page</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -43,23 +55,29 @@ describe('RequireRole', () => {
     expect(screen.queryByRole('heading', { name: 'Delivery list' })).not.toBeInTheDocument();
   });
 
-  test('shows access denied to a customer', () => {
+  test('the login page knows which page the visitor wanted', () => {
+    renderProtectedPage({ user: null, loading: false });
+
+    expect(screen.getByText('Back to /manager/deliveries')).toBeInTheDocument();
+  });
+
+  test('redirects a customer to the home page', () => {
     renderProtectedPage({ user: { role: 'customer' }, loading: false });
 
-    expect(screen.getByRole('heading', { name: 'Access denied' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Home page' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Delivery list' })).not.toBeInTheDocument();
   });
 
-  test('shows access denied to a sales manager on a product manager page', () => {
+  test('redirects a sales manager away from a product manager page', () => {
     renderProtectedPage({ user: { role: 'sales_manager' }, loading: false });
 
-    expect(screen.getByRole('heading', { name: 'Access denied' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Home page' })).toBeInTheDocument();
   });
 
   test('shows a loading message while the stored login is being checked', () => {
     renderProtectedPage({ user: null, loading: true });
 
-    expect(screen.getByText('Loading...')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
     expect(screen.queryByRole('heading', { name: 'Login page' })).not.toBeInTheDocument();
   });
 

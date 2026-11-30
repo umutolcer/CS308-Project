@@ -69,7 +69,7 @@ describe('App routing', () => {
 
   test('delivery list path sends a logged-out visitor to the login page', () => {
     // Arrange & Act
-    renderAt('/pm/deliveries');
+    renderAt('/manager/deliveries');
 
     // Assert
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();

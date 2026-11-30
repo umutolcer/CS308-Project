@@ -61,7 +61,7 @@ describe('Navbar authentication state', () => {
     authState.value = { user: { name: 'Pat', role: 'product_manager' }, loading: false, logout };
     renderNavbar();
 
-    expect(screen.getByRole('link', { name: 'Deliveries' })).toHaveAttribute('href', '/pm/deliveries');
+    expect(screen.getByRole('link', { name: 'Deliveries' })).toHaveAttribute('href', '/manager/deliveries');
   });
 
   test('customer: no Deliveries link', () => {
