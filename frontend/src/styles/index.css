@@ -784,6 +784,13 @@ main.container {
   border-bottom: none;
 }
 
+/* The ids are long; wrapping them keeps the action button on the screen */
+.delivery-id {
+  min-width: 100px;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
 .delivery-product-name {
   display: block;
   color: var(--color-muted);
