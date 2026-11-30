@@ -11,6 +11,7 @@ import RegisterPage from './pages/RegisterPage';
 import NotFoundPage from './pages/NotFoundPage';
 import CartPage from './pages/CartPage';
 import DeliveryListPage from './pages/DeliveryListPage';
+import CommentApprovalPage from './pages/CommentApprovalPage';
 import RequireRole from './auth/RequireRole';
 
 // The router itself lives in main.jsx so tests can wrap App in a MemoryRouter.
@@ -32,6 +33,14 @@ export default function App() {
             element={
               <RequireRole roles={['product_manager']}>
                 <DeliveryListPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="manager/comments"
+            element={
+              <RequireRole roles={['product_manager']}>
+                <CommentApprovalPage />
               </RequireRole>
             }
           />

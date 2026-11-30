@@ -829,3 +829,51 @@ main.container {
   margin: 6px 0 0;
   font-size: 0.8rem;
 }
+
+/* Comment approval (product manager) */
+.comment-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment-card {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.comment-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.comment-card-meta {
+  margin: 2px 0 10px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+/* Keep line breaks, and wrap long words instead of overflowing the card */
+.comment-card-text {
+  margin: 0 0 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.comment-card-actions .button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button-reject {
+  background-color: #b42318;
+}
