@@ -18,6 +18,18 @@ const validData = () => ({
 });
 
 describe('Order model validation', () => {
+    test('stores and trims the invoice customer name', async () => {
+        const order = new Order({ ...validData(), customerName: '  Orkun Kağan Yücel  ' });
+        await expect(order.validate()).resolves.toBeUndefined();
+        expect(order.customerName).toBe('Orkun Kağan Yücel');
+    });
+
+    test('keeps older orders without a customer name valid', async () => {
+        const order = new Order(validData());
+        await expect(order.validate()).resolves.toBeUndefined();
+        expect(order.customerName).toBeUndefined();
+    });
+
     test('accepts a complete order', async () => {
         const order = new Order(validData());
 

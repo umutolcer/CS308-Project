@@ -114,6 +114,7 @@ async function createOrder(
     // the CVV are not passed on past this point
     return await OrderModel.create({
       user: user._id,
+      customerName: user.name,
       items: lines,
       totalPrice,
       deliveryAddress: address,
