@@ -1,4 +1,4 @@
-import { isOrderStatus } from '../utils/orderStatus';
+import { isOrderStatus } from '../utils/deliveryStatus';
 import { apiGet, apiPatch } from './client';
 
 /*

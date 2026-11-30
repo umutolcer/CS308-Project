@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { getDeliveries, updateOrderStatus } from '../api/deliveries';
 import { formatPrice } from '../utils/formatPrice';
-import { isDeliveryCompleted, nextOrderStatus, orderStatusLabel } from '../utils/orderStatus';
+import { isDeliveryCompleted, nextOrderStatus, orderStatusLabel } from '../utils/deliveryStatus';
 
 const FILTERS = [
   { value: 'all', label: 'All' },
@@ -32,7 +32,7 @@ function DeliveryRow({ delivery, saving, error, onAdvance }) {
       <td>{formatPrice(delivery.totalPrice)}</td>
       <td>{delivery.deliveryAddress}</td>
       <td>
-        <span className={`order-status order-status-${delivery.status}`}>
+        <span className={`delivery-status delivery-status-${delivery.status}`}>
           {orderStatusLabel(delivery.status)}
         </span>
       </td>
@@ -101,6 +101,8 @@ export default function DeliveryListPage() {
       )));
     } catch (err) {
       setRowErrors((current) => ({ ...current, [orderId]: `Could not update: ${err.message}` }));
+      // 409: another product manager changed this order first, so show its real status
+      if (err.status === 409) setReloadCount((count) => count + 1);
     } finally {
       setSavingOrders((current) => ({ ...current, [orderId]: false }));
     }

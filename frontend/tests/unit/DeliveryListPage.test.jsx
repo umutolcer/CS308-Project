@@ -121,6 +121,22 @@ describe('DeliveryListPage', () => {
     expect(within(rowFor('D-1')).getByText('Processing')).toBeInTheDocument();
   });
 
+  test('loads the real status again when another manager changed the order first', async () => {
+    const user = userEvent.setup();
+    getDeliveries.mockResolvedValueOnce([makeDelivery()]);
+    getDeliveries.mockResolvedValueOnce([makeDelivery({ status: 'in-transit' })]);
+    updateOrderStatus.mockRejectedValue(
+      Object.assign(new Error('Cannot change an order from in-transit to in-transit'), { status: 409 }),
+    );
+    render(<DeliveryListPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Mark delivery D-1 as In transit' }));
+
+    expect(await screen.findByRole('button', { name: 'Mark delivery D-1 as Delivered' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not update');
+    expect(getDeliveries).toHaveBeenCalledTimes(2);
+  });
+
   test('filters completed and not completed deliveries', async () => {
     const user = userEvent.setup();
     getDeliveries.mockResolvedValue(deliveries);

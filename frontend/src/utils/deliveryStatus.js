@@ -1,5 +1,5 @@
 // Order statuses in the order they happen. Must match ORDER_STATUSES in
-// backend/src/models/Order.js. Shared by the order history and delivery pages.
+// backend/src/models/Order.js. Used by the delivery list of the product manager.
 export const ORDER_STATUSES = ['processing', 'in-transit', 'delivered'];
 
 const STATUS_LABELS = {

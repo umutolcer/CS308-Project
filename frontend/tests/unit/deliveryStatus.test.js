@@ -6,7 +6,7 @@ import {
   isOrderStatus,
   nextOrderStatus,
   orderStatusLabel,
-} from '../../src/utils/orderStatus';
+} from '../../src/utils/deliveryStatus';
 
 describe('ORDER_STATUSES', () => {
   test('lists the three statuses from the requirements in order', () => {
