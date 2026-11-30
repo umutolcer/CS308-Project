@@ -4,7 +4,7 @@ const NOW = new Date(2026, 10, 6);
 const ID_A = '672b00000000000000000001';
 const ID_B = '672b00000000000000000002';
 
-const user = { _id: '665f00000000000000000001', homeAddress: 'Tuzla, Istanbul' };
+const user = { _id: '665f00000000000000000001', name: 'Orkun Kağan Yücel', homeAddress: 'Tuzla, Istanbul' };
 const card = () => ({ number: '4242424242424242', name: 'Umut Olcer', expiry: '12/28', cvv: '123' });
 
 const productA = { _id: ID_A, name: 'MacBook Air', price: 44999, quantityInStock: 5 };
@@ -30,6 +30,12 @@ function setup({ products = [productA, productB], bankResult, stockResult } = {}
 const run = (input, deps) => createOrder({ user, card: card(), ...input }, deps);
 
 describe('createOrder', () => {
+  test('copies the account name for the invoice instead of accepting a request-supplied name', async () => {
+    const deps = setup();
+    await run({ items: [{ productId: ID_A, quantity: 1 }], customerName: 'Someone else' }, deps);
+    expect(deps.OrderModel.create.mock.calls[0][0].customerName).toBe(user.name);
+  });
+
   test('saves a processing order with the total from the database prices', async () => {
     // Arrange
     const deps = setup();

@@ -48,6 +48,13 @@ const orderSchema = new mongoose.Schema(
             required: [true, 'User is required'],
         },
 
+        // Keep the name used at checkout for the invoice. Optional for orders
+        // created before invoices were added; those use the account name.
+        customerName: {
+            type: String,
+            trim: true,
+        },
+
         items: {
             type: [orderItemSchema],
             validate: {
