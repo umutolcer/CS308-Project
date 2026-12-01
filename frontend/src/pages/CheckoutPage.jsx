@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-
+import { useAuth } from '../auth/authContext';
 import { placeOrder } from '../api/orders';
 import { useCart } from '../cart/cartContext';
 import {
@@ -30,8 +30,12 @@ function Field({ id, label, error, ...inputProps }) {
 
 export default function CheckoutPage() {
     const navigate = useNavigate();
+    const { user } = useAuth();
     const { items, total, clearCart } = useCart();
-    const [values, setValues] = useState(EMPTY_VALUES);
+    const [values, setValues] = useState(() => ({
+        ...EMPTY_VALUES,
+        address: user?.homeAddress ?? '',
+    }));
     const [errors, setErrors] = useState({});
     const [apiError, setApiError] = useState('');
     const [submitting, setSubmitting] = useState(false);

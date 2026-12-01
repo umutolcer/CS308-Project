@@ -8,10 +8,17 @@ import { formatPrice } from '../../src/utils/formatPrice';
 import { ApiError } from '../../src/api/client';
 import { placeOrder } from '../../src/api/orders';
 
-const { cartState } = vi.hoisted(() => ({ cartState: { value: null } }));
+const { cartState, authState } = vi.hoisted(() => ({
+    cartState: { value: null },
+    authState: { value: { user: null } },
+}));
 
 vi.mock('../../src/cart/cartContext', () => ({
     useCart: () => cartState.value,
+}));
+
+vi.mock('../../src/auth/authContext', () => ({
+    useAuth: () => authState.value,
 }));
 
 vi.mock('../../src/api/orders', () => ({
@@ -64,6 +71,7 @@ async function fillForm(overrides = {}) {
 describe('CheckoutPage', () => {
     beforeEach(() => {
         vi.resetAllMocks();
+        authState.value = { user: null };
         clearCart = vi.fn();
         setCart();
     });
@@ -197,5 +205,35 @@ describe('CheckoutPage', () => {
         await fillForm();
 
         expect(await screen.findByRole('button', { name: 'Processing payment...' })).toBeDisabled();
+    });
+
+    test('the address starts as the home address of the user', () => {
+        authState.value = { user: { name: 'Ada', homeAddress: '1 Main Street, Istanbul' } };
+        renderPage();
+
+        expect(screen.getByLabelText('Address')).toHaveValue('1 Main Street, Istanbul');
+    });
+
+    test('the address is empty when the user has no home address', () => {
+        authState.value = { user: { name: 'Ada' } };
+        renderPage();
+
+        expect(screen.getByLabelText('Address')).toHaveValue('');
+    });
+
+    test('the prefilled address can be changed before paying', async () => {
+        authState.value = { user: { name: 'Ada', homeAddress: '1 Main Street, Istanbul' } };
+        placeOrder.mockResolvedValue({ _id: 'o1', totalPrice: total });
+        renderPage();
+
+        const user = userEvent.setup();
+        await user.clear(screen.getByLabelText('Address'));
+        await user.type(screen.getByLabelText('Address'), '22 Other Avenue, Ankara');
+        await fillForm({ Address: '' });
+
+        expect(await screen.findByText('Confirmation page')).toBeInTheDocument();
+        expect(placeOrder).toHaveBeenCalledWith(
+            expect.objectContaining({ deliveryAddress: '22 Other Avenue, Ankara' }),
+        );
     });
 });
