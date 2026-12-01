@@ -57,7 +57,16 @@ function CartRow({ item, onChangeQuantity, onRemove }) {
 }
 
 export default function CartPage() {
-    const { items, total, updateQuantity, removeItem } = useCart();
+    const { items, total, updateQuantity, removeItem, loading } = useCart();
+
+    if (loading && items.length === 0) {
+        return (
+            <div className="status-message" role="status">
+                <span className="spinner" aria-hidden="true" />
+                <p>Loading your cart...</p>
+            </div>
+        );
+    }
 
     if (items.length === 0) {
         return (

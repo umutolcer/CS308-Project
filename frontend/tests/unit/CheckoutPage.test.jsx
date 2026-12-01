@@ -32,12 +32,15 @@ const items = [
 const total = 14999 * 2 + 17999;
 
 let clearCart;
+let reloadCart;
 
-function setCart(cartItems = items) {
+function setCart(cartItems = items, loading = false) {
     cartState.value = {
         items: cartItems,
         total: cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
         clearCart,
+        reloadCart,
+        loading,
     };
 }
 
@@ -73,6 +76,7 @@ describe('CheckoutPage', () => {
         vi.resetAllMocks();
         authState.value = { user: null };
         clearCart = vi.fn();
+        reloadCart = vi.fn();
         setCart();
     });
 
@@ -235,5 +239,13 @@ describe('CheckoutPage', () => {
         expect(placeOrder).toHaveBeenCalledWith(
             expect.objectContaining({ deliveryAddress: '22 Other Avenue, Ankara' }),
         );
+    });
+
+    test('while the saved cart is loading, the empty message is not shown', () => {
+        setCart([], true);
+        renderPage();
+
+        expect(screen.getByRole('status')).toHaveTextContent('Loading your cart');
+        expect(screen.queryByText('Your cart is empty.')).not.toBeInTheDocument();
     });
 });

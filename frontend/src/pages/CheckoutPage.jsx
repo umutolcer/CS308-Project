@@ -31,7 +31,7 @@ function Field({ id, label, error, ...inputProps }) {
 export default function CheckoutPage() {
     const navigate = useNavigate();
     const { user } = useAuth();
-    const { items, total, clearCart } = useCart();
+    const { items, total, clearCart, reloadCart, loading } = useCart();
     const [values, setValues] = useState(() => ({
         ...EMPTY_VALUES,
         address: user?.homeAddress ?? '',
@@ -86,7 +86,20 @@ export default function CheckoutPage() {
         }
     };
 
+    // The saved cart is still loading: an empty list does not mean an empty cart yet
+    if (loading && items.length === 0) {
+        return (
+            <div className="status-message" role="status">
+                <span className="spinner" aria-hidden="true" />
+                <p>Loading your cart...</p>
+            </div>
+        );
+    }
+
     if (items.length === 0) {
+        // The order was placed and the cart was emptied: we are about to redirect
+        if (submitting) return null;
+
         return (
             <section className="status-message cart-empty">
                 <h1>Checkout</h1>

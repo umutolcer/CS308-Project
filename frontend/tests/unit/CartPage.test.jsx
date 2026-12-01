@@ -143,4 +143,12 @@ describe('CartPage', () => {
             '/checkout',
         );
     });
+
+    test('while the saved cart is loading, the empty message is not shown', () => {
+        cartState.value = { items: [], total: 0, loading: true, updateQuantity, removeItem };
+        renderPage();
+
+        expect(screen.getByRole('status')).toHaveTextContent('Loading your cart');
+        expect(screen.queryByText('Your cart is empty.')).not.toBeInTheDocument();
+    });
 });
