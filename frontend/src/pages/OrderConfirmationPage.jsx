@@ -5,6 +5,7 @@ import { formatPrice } from '../utils/formatPrice';
 export default function OrderConfirmationPage() {
   const { state } = useLocation();
   const order = state?.order;
+  const cartCleared = state?.cartCleared !== false;
 
   if (!order) {
     return (
@@ -28,6 +29,12 @@ export default function OrderConfirmationPage() {
       {typeof order.totalPrice === 'number' && (
         <p>
           Total paid: <strong>{formatPrice(order.totalPrice)}</strong>
+        </p>
+      )}
+      {!cartCleared && (
+        <p className="field-error" role="alert">
+          Your order was placed, but we could not empty your cart. Check your cart before ordering
+          again.
         </p>
       )}
       <Link to="/" className="button">

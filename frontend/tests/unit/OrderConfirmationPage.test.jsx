@@ -40,4 +40,22 @@ describe('OrderConfirmationPage', () => {
     expect(screen.getByText("We couldn't find an order to show.")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
+
+  test('warns when the cart could not be emptied', () => {
+    renderPage({
+      pathname: '/order-confirmation',
+      state: { order: { _id: 'o1', totalPrice: 100 }, cartCleared: false },
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('could not empty your cart');
+  });
+
+  test('shows no warning when the cart was emptied', () => {
+    renderPage({
+      pathname: '/order-confirmation',
+      state: { order: { _id: 'o1', totalPrice: 100 }, cartCleared: true },
+    });
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });

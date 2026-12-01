@@ -248,4 +248,15 @@ describe('CheckoutPage', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Loading your cart');
         expect(screen.queryByText('Your cart is empty.')).not.toBeInTheDocument();
     });
+
+    test('if the cart cannot be emptied after payment, the customer still reaches the confirmation', async () => {
+        placeOrder.mockResolvedValue({ _id: 'o1', totalPrice: total });
+        clearCart.mockResolvedValue(false);
+        renderPage();
+
+        await fillForm();
+
+        expect(await screen.findByText('Confirmation page')).toBeInTheDocument();
+        expect(placeOrder).toHaveBeenCalledTimes(1);
+    });
 });

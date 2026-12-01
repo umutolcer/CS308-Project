@@ -76,8 +76,15 @@ export default function CheckoutPage() {
                     cvv: values.cvv,
                 },
             });
-            clearCart();
-            navigate('/order-confirmation', { replace: true, state: { order } });
+
+            // The order is already paid: a failing cart cleanup must not look like a failed payment
+            let cartCleared = true;
+            try {
+                cartCleared = (await clearCart()) !== false;
+            } catch {
+                cartCleared = false;
+            }
+            navigate('/order-confirmation', { replace: true, state: { order, cartCleared } });
         } catch (err) {
             setApiError(
                 err.status === 401 ? 'Your session has expired. Please log in again.' : err.message,
