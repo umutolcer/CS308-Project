@@ -259,4 +259,17 @@ describe('CheckoutPage', () => {
         expect(await screen.findByText('Confirmation page')).toBeInTheDocument();
         expect(placeOrder).toHaveBeenCalledTimes(1);
     });
+
+    test('reloads the saved cart when the page opens', () => {
+        renderPage();
+
+        expect(reloadCart).toHaveBeenCalledTimes(1);
+    });
+
+    test('the pay button is disabled while the cart is reloading', () => {
+        setCart(items, true);
+        renderPage();
+
+        expect(screen.getByRole('button', { name: /^Pay/ })).toBeDisabled();
+    });
 });

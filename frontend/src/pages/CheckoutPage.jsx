@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../auth/authContext';
 import { placeOrder } from '../api/orders';
@@ -36,6 +36,11 @@ export default function CheckoutPage() {
         ...EMPTY_VALUES,
         address: user?.homeAddress ?? '',
     }));
+     useEffect(() => {
+        reloadCart();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const [errors, setErrors] = useState({});
     const [apiError, setApiError] = useState('');
     const [submitting, setSubmitting] = useState(false);
@@ -180,7 +185,7 @@ export default function CheckoutPage() {
                         {apiError}
                     </p>
 
-                    <button type="submit" disabled={submitting}>
+                    <button type="submit" disabled={submitting || loading}>
                         {submitting ? 'Processing payment...' : `Pay ${formatPrice(total)}`}
                     </button>
                 </form>
