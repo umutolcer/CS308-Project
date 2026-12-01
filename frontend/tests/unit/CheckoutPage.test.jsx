@@ -145,7 +145,7 @@ describe('CheckoutPage', () => {
     });
 
     test('valid form places the order, clears the cart and shows the confirmation', async () => {
-        placeOrder.mockResolvedValue({ _id: 'o1', total });
+        placeOrder.mockResolvedValue({ _id: 'o1', totalPrice: total });
         renderPage();
 
         await fillForm();

@@ -13,7 +13,7 @@ describe('orders API', () => {
   });
 
   test('placeOrder sends only productId and quantity per item and returns the order', async () => {
-    apiPost.mockResolvedValue({ order: { _id: 'o1', total: 100 } });
+    apiPost.mockResolvedValue({ order: { _id: 'o1', totalPrice: 100 } });
     const card = { number: '4111111111111111', name: 'Ada', expiry: '12/30', cvv: '123' };
 
     const order = await placeOrder({
@@ -22,7 +22,7 @@ describe('orders API', () => {
       card,
     });
 
-    expect(order).toEqual({ _id: 'o1', total: 100 });
+    expect(order).toEqual({ _id: 'o1', totalPrice: 100 });
     expect(apiPost).toHaveBeenCalledWith('/orders', {
       items: [{ productId: 'p1', quantity: 2 }],
       deliveryAddress: '1 Main Street, Istanbul',

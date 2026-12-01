@@ -25,9 +25,9 @@ export default function OrderConfirmationPage() {
       <p>
         Order number: <strong>{order._id}</strong>
       </p>
-      {typeof order.total === 'number' && (
+      {typeof order.totalPrice === 'number' && (
         <p>
-          Total paid: <strong>{formatPrice(order.total)}</strong>
+          Total paid: <strong>{formatPrice(order.totalPrice)}</strong>
         </p>
       )}
       <Link to="/" className="button">

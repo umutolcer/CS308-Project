@@ -17,12 +17,21 @@ function renderPage(entry) {
 
 describe('OrderConfirmationPage', () => {
   test('shows the order number and the total paid', () => {
-    renderPage({ pathname: '/order-confirmation', state: { order: { _id: 'o1', total: 32997 } } });
+    renderPage({
+      pathname: '/order-confirmation',
+      state: { order: { _id: 'o1', totalPrice: 32997 } },
+    });
 
     expect(screen.getByRole('heading', { name: 'Thank you for your order' })).toBeInTheDocument();
     expect(screen.getByText('o1')).toBeInTheDocument();
     expect(screen.getByText(formatPrice(32997))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Continue shopping' })).toHaveAttribute('href', '/');
+  });
+
+  test('does not show a total when the order has none', () => {
+    renderPage({ pathname: '/order-confirmation', state: { order: { _id: 'o1' } } });
+
+    expect(screen.queryByText(/Total paid/)).not.toBeInTheDocument();
   });
 
   test('without an order, shows a message and a link home', () => {
