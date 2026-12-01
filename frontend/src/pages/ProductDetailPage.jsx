@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 import { getProductById } from '../api/products';
 import placeholderImage from '../assets/product-placeholder.svg';
 import { formatPrice } from '../utils/formatPrice';
+import RatingSummary from '../components/RatingSummary';
 
 // Label and value of each extra property; properties without a value are not shown
 const DETAILS = [
@@ -102,6 +103,7 @@ export default function ProductDetailPage() {
         <div className="product-detail-info">
           <h1>{product.name}</h1>
           <p className="product-detail-price">{formatPrice(product.price)}</p>
+          <RatingSummary average={product.averageRating} count={product.ratingCount} />
 
           {product.description && (
             <p className="product-detail-description">{product.description}</p>

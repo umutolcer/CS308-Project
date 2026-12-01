@@ -745,3 +745,22 @@ main.container {
   line-height: 20px;
   text-align: center;
 }
+
+
+/* Ratings */
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--color-muted);
+}
+
+.rating-summary-empty {
+  font-size: 0.9rem;
+}
+
+.stars {
+  color: #f5a524;
+  letter-spacing: 2px;
+}
