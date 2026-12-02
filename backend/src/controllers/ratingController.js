@@ -39,57 +39,91 @@ async function rateProduct(req, res) {
     });
   }
 
-  // Rating again replaces the old rating. The upsert is atomic, and with
-  // new: false it returns the previous rating (null if this is the first one),
-  // which is needed to correct the product's rating sum.
-  const filter = { product: id, user: userId };
-  const update = { $set: { value } };
-  const options = { upsert: true, new: false, runValidators: true };
-  let previous;
+  let result;
   try {
-    previous = await Rating.findOneAndUpdate(filter, update, options);
+    result = await saveRating(id, userId, value);
   } catch (err) {
     // Two first ratings from the same customer at the same moment can both try
-    // to insert; the loser hits the unique index. Retrying updates the winner.
+    // to insert; the loser hits the unique index and its transaction is rolled
+    // back. Running it again updates the rating the other request saved.
     if (err.code !== 11000) throw err;
-    previous = await Rating.findOneAndUpdate(filter, update, options);
+    result = await saveRating(id, userId, value);
   }
 
-  const isNew = !previous;
-  const sumChange = value - (isNew ? 0 : previous.value);
-  const countChange = isNew ? 1 : 0;
-
-  // One atomic update per product, so ratings sent at the same time are not
-  // lost. The second stage sees the values set by the first.
-  const product = await Product.findByIdAndUpdate(
-    id,
-    [
-      {
-        $set: {
-          ratingSum: { $add: [{ $ifNull: ['$ratingSum', 0] }, sumChange] },
-          ratingCount: { $add: [{ $ifNull: ['$ratingCount', 0] }, countChange] },
-        },
-      },
-      {
-        $set: {
-          averageRating: { $round: [{ $divide: ['$ratingSum', '$ratingCount'] }, 2] },
-        },
-      },
-    ],
-    { new: true }
-  ).select('averageRating ratingCount');
-
   // The product was deleted after the existence check above
-  if (!product) {
+  if (!result) {
     return res.status(404).json({ error: 'Product not found' });
   }
 
   // 201 for a first rating, 200 when an existing rating was replaced
-  return res.status(isNew ? 201 : 200).json({
+  return res.status(result.isNew ? 201 : 200).json({
     rating: { product: id, user: userId, value },
-    averageRating: product.averageRating,
-    ratingCount: product.ratingCount,
+    averageRating: result.product.averageRating,
+    ratingCount: result.product.ratingCount,
   });
+}
+
+// Saves the rating and updates the product's rating summary in one
+// transaction, so either both writes are kept or neither is. If the summary
+// update fails, the rating is rolled back too, and a retry starts again from
+// the original state with the correct sum change.
+// Resolves to { isNew, product }, or null if the product no longer exists.
+async function saveRating(productId, userId, value) {
+  const session = await mongoose.startSession();
+  try {
+    let result = null;
+
+    // withTransaction runs the callback again on temporary errors such as a
+    // write conflict with another rating of the same product, so everything
+    // the callback sets is computed inside it
+    await session.withTransaction(async () => {
+      result = null;
+
+      // Rating again replaces the old rating. With new: false the upsert
+      // returns the previous rating (null for a first rating), which is needed
+      // to correct the product's rating sum.
+      const previous = await Rating.findOneAndUpdate(
+        { product: productId, user: userId },
+        { $set: { value } },
+        { upsert: true, new: false, runValidators: true, session }
+      );
+
+      const isNew = !previous;
+      const sumChange = value - (isNew ? 0 : previous.value);
+      const countChange = isNew ? 1 : 0;
+
+      // The second stage sees the values set by the first
+      const product = await Product.findByIdAndUpdate(
+        productId,
+        [
+          {
+            $set: {
+              ratingSum: { $add: [{ $ifNull: ['$ratingSum', 0] }, sumChange] },
+              ratingCount: { $add: [{ $ifNull: ['$ratingCount', 0] }, countChange] },
+            },
+          },
+          {
+            $set: {
+              averageRating: { $round: [{ $divide: ['$ratingSum', '$ratingCount'] }, 2] },
+            },
+          },
+        ],
+        { new: true, session }
+      ).select('averageRating ratingCount');
+
+      if (!product) {
+        // Do not keep a rating for a product that no longer exists
+        await session.abortTransaction();
+        return;
+      }
+
+      result = { isNew, product };
+    });
+
+    return result;
+  } finally {
+    await session.endSession();
+  }
 }
 
 module.exports = { rateProduct };
