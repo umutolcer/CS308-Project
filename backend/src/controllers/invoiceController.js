@@ -3,9 +3,6 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const { generateInvoicePdf } = require('../services/invoicePdf');
 
-// These are the staff roles already defined by the User model.
-const STAFF_ROLES = ['sales_manager', 'product_manager', 'support_agent'];
-
 // GET /api/orders/:id/invoice
 async function getInvoice(req, res) {
   if (!mongoose.isObjectIdOrHexString(req.user?.id)) {
@@ -28,7 +25,7 @@ async function getInvoice(req, res) {
   }
 
   const isOwner = String(order.user) === String(viewer._id);
-  if (!isOwner && !STAFF_ROLES.includes(viewer.role)) {
+  if (!isOwner && !User.STAFF_ROLES.includes(viewer.role)) {
     return res.status(403).json({ error: 'You do not have permission to view this invoice' });
   }
 

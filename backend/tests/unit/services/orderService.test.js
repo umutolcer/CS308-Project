@@ -119,6 +119,39 @@ describe('createOrder', () => {
     expect(deps.OrderModel.create.mock.calls[0][0].deliveryAddress).toBe('Tuzla, Istanbul');
   });
 
+  test('accepts a 500-character address after trimming', async () => {
+    const deps = setup();
+    await run({
+      items: [{ productId: ID_A, quantity: 1 }], deliveryAddress: `  ${'a'.repeat(500)}  `,
+    }, deps);
+    expect(deps.OrderModel.create.mock.calls[0][0].deliveryAddress).toBe('a'.repeat(500));
+  });
+
+  test.each([501, 100000])('rejects a %i-character address before any checkout side effects', async (length) => {
+    const deps = setup();
+    await expect(run({
+      items: [{ productId: ID_A, quantity: 1 }], deliveryAddress: 'a'.repeat(length),
+    }, deps)).rejects.toMatchObject({
+      status: 400, message: 'Delivery address must be at most 500 characters',
+    });
+    expect(deps.ProductModel.find).not.toHaveBeenCalled();
+    expect(deps.stock.decreaseStockForOrder).not.toHaveBeenCalled();
+    expect(deps.bank.charge).not.toHaveBeenCalled();
+    expect(deps.OrderModel.create).not.toHaveBeenCalled();
+  });
+
+  test.each([undefined, null])('checks the home-address fallback when deliveryAddress is %p', async (deliveryAddress) => {
+    const deps = setup();
+    await expect(run({
+      user: { ...user, homeAddress: 'a'.repeat(501) },
+      items: [{ productId: ID_A, quantity: 1 }], deliveryAddress,
+    }, deps)).rejects.toMatchObject({ status: 400 });
+    expect(deps.ProductModel.find).not.toHaveBeenCalled();
+    expect(deps.stock.decreaseStockForOrder).not.toHaveBeenCalled();
+    expect(deps.bank.charge).not.toHaveBeenCalled();
+    expect(deps.OrderModel.create).not.toHaveBeenCalled();
+  });
+
   test('merges two lines of the same product', async () => {
     // Arrange
     const deps = setup();

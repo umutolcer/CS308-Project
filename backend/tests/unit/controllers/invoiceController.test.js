@@ -1,4 +1,7 @@
-jest.mock('../../../src/models/User', () => ({ findById: jest.fn() }));
+jest.mock('../../../src/models/User', () => ({
+  STAFF_ROLES: jest.requireActual('../../../src/models/User').STAFF_ROLES,
+  findById: jest.fn(),
+}));
 jest.mock('../../../src/models/Order', () => ({ findById: jest.fn() }));
 jest.mock('../../../src/services/invoicePdf', () => ({ generateInvoicePdf: jest.fn() }));
 
