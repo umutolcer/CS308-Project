@@ -2,6 +2,7 @@ const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { PDFDocument, PageSizes, rgb } = require('pdf-lib');
 const fontkit = require('@pdf-lib/fontkit');
+const { MAX_DELIVERY_ADDRESS_LENGTH, MAX_INVOICE_NAME_LENGTH } = require('../utils/orderLimits');
 
 const FONT_PATH = path.join(__dirname, '../assets/fonts/DejaVuSans.ttf');
 const MARGIN = 48;
@@ -9,18 +10,51 @@ const FONT_SIZE = 11;
 const LINE_HEIGHT = 17;
 const INK = rgb(0.12, 0.16, 0.22);
 
+let fontBytesPromise;
+
+// Share the file read even when invoices arrive together. Each PDF still gets
+// its own embedded font. A failed read can be retried on the next request.
+function loadFontBytes() {
+  if (!fontBytesPromise) {
+    fontBytesPromise = readFile(FONT_PATH).catch((error) => {
+      fontBytesPromise = undefined;
+      throw error;
+    });
+  }
+  return fontBytesPromise;
+}
+
+// Limit text before normalization, measuring or wrapping. Old orders may have
+// values larger than today's checkout limit. The stored order stays unchanged.
+function limitInvoiceText(value, maxLength) {
+  const text = String(value);
+  if (text.length <= maxLength) return text;
+  let shortened = text.slice(0, maxLength - 3);
+  // Avoid leaving half of a Unicode surrogate pair at the cut point.
+  if (/[\uD800-\uDBFF]$/.test(shortened)) shortened = shortened.slice(0, -1);
+  return `${shortened}...`;
+}
+
 // Select invoice fields explicitly. Prices, address and total come from the
 // saved order, not today's Product/User data or values sent with the request.
 function buildInvoiceData(order, customerName) {
-  if (!/^\d{4}$/.test(order.payment.cardLast4)) {
+  const createdAt = new Date(order?.createdAt);
+  if (order?.createdAt == null || !Number.isFinite(createdAt.getTime())) {
+    throw new Error('Invoice needs a valid order creation date');
+  }
+  if (!/^\d{4}$/.test(order.payment?.cardLast4)) {
     throw new Error('Invoice needs the last four card digits');
   }
   return {
     number: `INV-${String(order._id).toUpperCase()}`,
-    date: new Date(order.createdAt).toISOString().slice(0, 10),
-    customerName: order.customerName || customerName || 'Customer account unavailable',
-    address: order.deliveryAddress,
-    items: order.items.map(({ name, quantity, unitPrice }) => ({ name, quantity, unitPrice })),
+    date: createdAt.toISOString().slice(0, 10),
+    customerName: limitInvoiceText(
+      order.customerName || customerName || 'Customer account unavailable', MAX_INVOICE_NAME_LENGTH
+    ),
+    address: limitInvoiceText(order.deliveryAddress, MAX_DELIVERY_ADDRESS_LENGTH),
+    items: order.items.map(({ name, quantity, unitPrice }) => ({
+      name: limitInvoiceText(name, MAX_INVOICE_NAME_LENGTH), quantity, unitPrice,
+    })),
     total: order.totalPrice,
     cardLast4: order.payment.cardLast4,
   };
@@ -95,7 +129,7 @@ async function generateInvoicePdf(order, customerName) {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
   // Embedding the font makes Turkish names/addresses work on any machine.
-  const font = await pdf.embedFont(await readFile(FONT_PATH), { subset: true });
+  const font = await pdf.embedFont(await loadFontBytes(), { subset: true });
   pdf.setTitle(`Invoice ${data.number}`);
   pdf.setAuthor('CS308 Online Store');
   pdf.setCreationDate(new Date(order.createdAt));

@@ -80,6 +80,17 @@ describe('Order model validation', () => {
         await expect(new Order(data).validate()).rejects.toThrow('Delivery address is required');
     });
 
+    test('accepts and trims a delivery address of exactly 500 characters', async () => {
+        const order = new Order({ ...validData(), deliveryAddress: `  ${'a'.repeat(500)}  ` });
+        await expect(order.validate()).resolves.toBeUndefined();
+        expect(order.deliveryAddress).toBe('a'.repeat(500));
+    });
+
+    test('rejects a delivery address of 501 characters', async () => {
+        const order = new Order({ ...validData(), deliveryAddress: 'a'.repeat(501) });
+        await expect(order.validate()).rejects.toThrow('Delivery address must be at most 500 characters');
+    });
+
     test.each(['424', '42424', 'abcd', '4242 4242 4242 4242'])(
         'rejects the card last 4 value %p',
         async (cardLast4) => {

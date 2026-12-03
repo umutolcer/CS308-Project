@@ -63,6 +63,20 @@ describe('invoice data', () => {
     expect(() => buildInvoiceData(saved)).toThrow('last four card digits');
   });
 
+  test.each([undefined, null, {}])('clearly rejects missing payment details %p', (payment) => {
+    const saved = order();
+    saved.payment = payment;
+    expect(() => buildInvoiceData(saved)).toThrow('Invoice needs the last four card digits');
+  });
+
+  test.each([undefined, null, '', 'not-a-date', new Date(NaN)])(
+    'clearly rejects a missing or invalid creation date %p', (createdAt) => {
+      const saved = order();
+      saved.createdAt = createdAt;
+      expect(() => buildInvoiceData(saved)).toThrow('Invoice needs a valid order creation date');
+    }
+  );
+
   test('keeps the same invoice number/date after the order status changes', () => {
     const saved = order();
     const original = buildInvoiceData(saved);
@@ -71,6 +85,55 @@ describe('invoice data', () => {
     const current = buildInvoiceData(saved);
     expect(current.number).toBe(original.number);
     expect(current.date).toBe(original.date);
+  });
+
+  test('keeps fields exactly at the limits intact', () => {
+    const saved = order();
+    saved.deliveryAddress = 'a'.repeat(500);
+    saved.customerName = 'b'.repeat(200);
+    saved.items[0].name = 'c'.repeat(200);
+    const data = buildInvoiceData(saved);
+    expect(data.address).toBe(saved.deliveryAddress);
+    expect(data.customerName).toBe(saved.customerName);
+    expect(data.items[0].name).toBe(saved.items[0].name);
+  });
+
+  test('bounds huge legacy fields without changing the saved order or amounts', () => {
+    const saved = order();
+    saved.deliveryAddress = 'a'.repeat(100000);
+    saved.customerName = 'b'.repeat(100000);
+    saved.items[0].name = 'c'.repeat(100000);
+    saved.items[0].quantity = 3;
+    saved.items[0].unitPrice = 10.1666;
+    saved.totalPrice = 30.5;
+    const before = JSON.stringify(saved);
+
+    const data = buildInvoiceData(saved);
+
+    expect(data.address).toHaveLength(500);
+    expect(data.customerName).toHaveLength(200);
+    expect(data.items[0].name).toHaveLength(200);
+    expect(data.address.endsWith('...')).toBe(true);
+    expect(data.customerName.endsWith('...')).toBe(true);
+    expect(data.items[0].name.endsWith('...')).toBe(true);
+    expect(data.items[0].quantity).toBe(3);
+    expect(data.items[0].unitPrice).toBe(10.1666);
+    expect(data.total).toBe(30.5);
+    expect(JSON.stringify(saved)).toBe(before);
+  });
+
+  test('also bounds the current account name when an old order has no name snapshot', () => {
+    const saved = order();
+    delete saved.customerName;
+    const data = buildInvoiceData(saved, 'a'.repeat(100000));
+    expect(data.customerName).toHaveLength(200);
+    expect(data.customerName.endsWith('...')).toBe(true);
+  });
+
+  test('does not split a Unicode surrogate pair at the truncation boundary', () => {
+    const saved = order();
+    saved.customerName = 'ğ'.repeat(196) + '😀' + 'a'.repeat(1000);
+    expect(buildInvoiceData(saved).customerName).toBe('ğ'.repeat(196) + '...');
   });
 });
 
@@ -108,6 +171,12 @@ describe('invoice text wrapping', () => {
 });
 
 describe('invoice PDF generation (no database)', () => {
+  test('rejects an unsaved order instead of inventing an invoice date', async () => {
+    const saved = order();
+    delete saved.createdAt;
+    await expect(generateInvoicePdf(saved)).rejects.toThrow('Invoice needs a valid order creation date');
+  });
+
   test('returns a readable, single-page A4 PDF with invoice metadata', async () => {
     const bytes = await generateInvoicePdf(order());
     expect(Buffer.isBuffer(bytes)).toBe(true);
@@ -137,11 +206,13 @@ describe('invoice PDF generation (no database)', () => {
     expect(pdf.getPageCount()).toBeGreaterThan(1);
   });
 
-  test('wraps multiline addresses and very long words across pages', async () => {
+  test('renders huge legacy fields within a bounded PDF', async () => {
     const saved = order();
-    saved.deliveryAddress = 'İstanbul\n' + 'LongAddress'.repeat(400);
+    saved.deliveryAddress = 'İstanbul\n' + 'LongAddress'.repeat(10000);
+    saved.customerName = 'b'.repeat(100000);
+    saved.items[0].name = 'c'.repeat(100000);
     const pdf = await PDFDocument.load(await generateInvoicePdf(saved));
-    expect(pdf.getPageCount()).toBeGreaterThan(1);
+    expect(pdf.getPageCount()).toBe(1);
   });
 
   test('does not mutate the saved order while rendering it', async () => {
@@ -149,5 +220,50 @@ describe('invoice PDF generation (no database)', () => {
     const before = JSON.stringify(saved);
     await generateInvoicePdf(saved);
     expect(JSON.stringify(saved)).toBe(before);
+  });
+});
+
+describe('invoice font file cache', () => {
+  // Isolate the module so each test starts with an empty font cache.
+  function freshGenerator() {
+    let generate;
+    jest.isolateModules(() => {
+      generate = require('../../../src/services/invoicePdf').generateInvoicePdf;
+    });
+    return generate;
+  }
+
+  test('reads the font once for concurrent and subsequent invoices', async () => {
+    const read = jest.spyOn(require('node:fs/promises'), 'readFile');
+    try {
+      const generate = freshGenerator();
+      const invoices = await Promise.all([generate(order()), generate(order())]);
+      invoices.push(await generate(order()));
+
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(read).toHaveBeenCalledWith(expect.stringMatching(/DejaVuSans\.ttf$/));
+      // Bytes are cached; fonts and PDF documents must still be independent.
+      for (const bytes of invoices) {
+        const pdf = await PDFDocument.load(bytes);
+        expect(pdf.getPageCount()).toBe(1);
+        expect(pdf.getTitle()).toBe(`Invoice INV-${ORDER_ID.toUpperCase()}`);
+      }
+    } finally {
+      read.mockRestore();
+    }
+  });
+
+  test('allows a later invoice to retry after a failed font read', async () => {
+    const read = jest.spyOn(require('node:fs/promises'), 'readFile')
+      .mockRejectedValueOnce(new Error('Font temporarily unavailable'));
+    try {
+      const generate = freshGenerator();
+      await expect(generate(order())).rejects.toThrow('Font temporarily unavailable');
+      const pdf = await PDFDocument.load(await generate(order()));
+      expect(pdf.getPageCount()).toBe(1);
+      expect(read).toHaveBeenCalledTimes(2);
+    } finally {
+      read.mockRestore();
+    }
   });
 });
