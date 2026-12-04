@@ -49,6 +49,20 @@ describe('Navbar authentication state', () => {
     expect(screen.queryByRole('link', { name: 'Register' })).not.toBeInTheDocument();
   });
 
+  test.each(['product_manager', 'sales_manager', 'support_agent'])('%s: no Cart link', (role) => {
+    authState.value = { user: { name: 'Pat', role }, loading: false, logout };
+    renderNavbar();
+
+    expect(screen.queryByRole('link', { name: /Cart/ })).not.toBeInTheDocument();
+  });
+
+  test('customer: shows the Cart link', () => {
+    authState.value = { user: { name: 'Ada', role: 'customer' }, loading: false, logout };
+    renderNavbar();
+
+    expect(screen.getByRole('link', { name: /Cart/ })).toBeInTheDocument();
+  });
+
   test('while the session is being restored, no auth links are shown', () => {
     authState.value = { user: null, loading: true, logout };
     renderNavbar();
