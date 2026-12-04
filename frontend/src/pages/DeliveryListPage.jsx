@@ -65,8 +65,10 @@ export default function DeliveryListPage() {
   const [savingOrders, setSavingOrders] = useState({});
   const [rowErrors, setRowErrors] = useState({});
   const [notice, setNotice] = useState('');
-  // Orders with a status change on its way: a reload must not put their old status back
+  // Orders with a status change on its way, and how many changes each order got here.
+  // A reload must not put back a status older than one this page has already saved.
   const updating = useRef(new Set());
+  const changes = useRef(new Map());
   // Only the newest list request may change the table
   const lastRequest = useRef(0);
 
@@ -94,11 +96,14 @@ export default function DeliveryListPage() {
   // After a conflict: load the real statuses again without hiding the table
   async function refresh(orderId) {
     const request = ++lastRequest.current;
+    const changesBefore = new Map(changes.current);
+    // The answer may be older than a change saved while it was on its way
+    const keepCurrent = (id) => updating.current.has(id) || changes.current.get(id) !== changesBefore.get(id);
     try {
       const list = await getDeliveries();
       if (request !== lastRequest.current) return;
       setDeliveries((current) => list.map((row) => (
-        updating.current.has(row.orderId)
+        keepCurrent(row.orderId)
           ? current.find((old) => old.deliveryId === row.deliveryId) ?? row
           : row
       )));
@@ -124,6 +129,7 @@ export default function DeliveryListPage() {
 
     try {
       await updateOrderStatus(orderId, newStatus);
+      changes.current.set(orderId, (changes.current.get(orderId) ?? 0) + 1);
       setDeliveries((current) => current.map((delivery) => (
         delivery.orderId === orderId ? { ...delivery, status: newStatus } : delivery
       )));
