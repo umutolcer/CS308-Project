@@ -1,6 +1,7 @@
 import { Link, NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../auth/authContext';
 import { useCart } from '../cart/cartContext';
+import { canShop } from '../utils/roles';
 
 import SearchBox from './SearchBox';
 
@@ -21,13 +22,17 @@ export default function Navbar() {
           CS308 Electronics
         </Link>
         <SearchBox />
-        <NavLink to="/cart">
-          Cart
-          {itemCount > 0 && <span className="navbar-cart-count">{itemCount}</span>}
-        </NavLink>
+        {canShop(user) && (
+          <NavLink to="/cart">
+            Cart
+            {itemCount > 0 && <span className="navbar-cart-count">{itemCount}</span>}
+          </NavLink>
+        )}
         <nav className="navbar-links">
           {user ? (
             <>
+              {/* Staff accounts cannot place orders, so they have no order history */}
+              {canShop(user) && <NavLink to="/orders">My orders</NavLink>}
               {user.role === 'product_manager' && (
                 <>
                   <NavLink to="/manager/deliveries">Deliveries</NavLink>

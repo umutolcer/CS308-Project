@@ -59,6 +59,14 @@ describe('App routing', () => {
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
 
+  test.each(['/', '/login', '/register', '/cart'])('%s has exactly one main landmark', (path) => {
+    // Arrange & Act
+    renderAt(path);
+
+    // Assert
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
   test('cart path shows the cart page', () => {
     // Arrange & Act
     renderAt('/cart');
@@ -70,6 +78,14 @@ describe('App routing', () => {
   test.each(['/manager/deliveries', '/manager/comments'])('%s sends a logged-out visitor to the login page', (path) => {
     // Arrange & Act
     renderAt(path);
+
+    // Assert
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  test('checkout path sends a guest to the login page', () => {
+    // Arrange & Act
+    renderAt('/checkout');
 
     // Assert
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
