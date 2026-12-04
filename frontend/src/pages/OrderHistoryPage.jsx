@@ -5,6 +5,7 @@ import { getMyOrders } from '../api/orders';
 import { useAuth } from '../auth/authContext';
 import { formatPrice } from '../utils/formatPrice';
 import { getStatusLabel } from '../utils/orderStatus';
+import { canShop } from '../utils/roles';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -145,7 +146,11 @@ export default function OrderHistoryPage() {
         </div>
       )}
 
-      {!loading && user && <OrderList />}
+      {!loading && user && !canShop(user) && (
+        <p className="status-message">Order history is only available for customer accounts.</p>
+      )}
+
+      {!loading && user && canShop(user) && <OrderList />}
     </section>
   );
 }
