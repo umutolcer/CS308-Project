@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { getDeliveries, updateOrderStatus } from '../api/deliveries';
 import { formatPrice } from '../utils/formatPrice';
@@ -64,26 +64,51 @@ export default function DeliveryListPage() {
   // Keyed by order id: one status change updates every product of that order
   const [savingOrders, setSavingOrders] = useState({});
   const [rowErrors, setRowErrors] = useState({});
+  const [notice, setNotice] = useState('');
+  // Orders with a status change on its way: a reload must not put their old status back
+  const updating = useRef(new Set());
+  // Only the newest list request may change the table
+  const lastRequest = useRef(0);
 
   useEffect(() => {
-    let cancelled = false;
+    const request = ++lastRequest.current;
 
     getDeliveries()
       .then((list) => {
-        if (cancelled) return;
+        if (request !== lastRequest.current) return;
         setDeliveries(list);
         setStatus('ready');
       })
       .catch((err) => {
-        if (cancelled) return;
+        if (request !== lastRequest.current) return;
         setErrorMessage(err.message);
         setStatus('error');
       });
 
+    // Leaving the page makes every answer still on its way out of date
     return () => {
-      cancelled = true;
+      lastRequest.current += 1;
     };
   }, [reloadCount]);
+
+  // After a conflict: load the real statuses again without hiding the table
+  async function refresh(orderId) {
+    const request = ++lastRequest.current;
+    try {
+      const list = await getDeliveries();
+      if (request !== lastRequest.current) return;
+      setDeliveries((current) => list.map((row) => (
+        updating.current.has(row.orderId)
+          ? current.find((old) => old.deliveryId === row.deliveryId) ?? row
+          : row
+      )));
+      setRowErrors((current) => ({ ...current, [orderId]: '' }));
+      setNotice('Another product manager changed this order first. The list now shows its current status.');
+    } catch (err) {
+      if (request !== lastRequest.current) return;
+      setRowErrors((current) => ({ ...current, [orderId]: `Could not reload the list: ${err.message}` }));
+    }
+  }
 
   function handleRetry() {
     setStatus('loading');
@@ -91,8 +116,11 @@ export default function DeliveryListPage() {
   }
 
   async function handleAdvance(orderId, newStatus) {
+    updating.current.add(orderId);
     setSavingOrders((current) => ({ ...current, [orderId]: true }));
     setRowErrors((current) => ({ ...current, [orderId]: '' }));
+    setNotice('');
+    let conflict = false;
 
     try {
       await updateOrderStatus(orderId, newStatus);
@@ -102,10 +130,13 @@ export default function DeliveryListPage() {
     } catch (err) {
       setRowErrors((current) => ({ ...current, [orderId]: `Could not update: ${err.message}` }));
       // 409: another product manager changed this order first, so show its real status
-      if (err.status === 409) setReloadCount((count) => count + 1);
+      conflict = err.status === 409;
     } finally {
+      updating.current.delete(orderId);
       setSavingOrders((current) => ({ ...current, [orderId]: false }));
     }
+
+    if (conflict) await refresh(orderId);
   }
 
   const visibleDeliveries = deliveries.filter((delivery) => matchesFilter(delivery, filter));
@@ -117,6 +148,8 @@ export default function DeliveryListPage() {
         <h1>Deliveries</h1>
         <p>Products to deliver and their delivery addresses. Update an order as it moves.</p>
       </div>
+
+      {notice && <p role="status" className="status-message">{notice}</p>}
 
       {status === 'loading' && (
         <p role="status" className="status-message">

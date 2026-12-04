@@ -133,8 +133,42 @@ describe('DeliveryListPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Mark delivery D-1 as In transit' }));
 
     expect(await screen.findByRole('button', { name: 'Mark delivery D-1 as Delivered' })).toBeInTheDocument();
-    expect(screen.getByRole('alert')).toHaveTextContent('Could not update');
+    expect(screen.getByRole('status')).toHaveTextContent('Another product manager changed this order first');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(getDeliveries).toHaveBeenCalledTimes(2);
+  });
+
+  test('a reload after a conflict does not undo a status change that is still being saved', async () => {
+    const user = userEvent.setup();
+    const otherOrder = makeDelivery({ deliveryId: 'D-9', orderId: 'order-9', productId: 'product-9' });
+    getDeliveries.mockResolvedValueOnce([makeDelivery(), otherOrder]);
+    let finishOther;
+    updateOrderStatus.mockImplementation((orderId) => (orderId === 'order-9'
+      ? new Promise((resolve) => { finishOther = resolve; })
+      : Promise.reject(Object.assign(new Error('Cannot change'), { status: 409 }))));
+    // The reload still sees order-9 as processing, because its PATCH has not finished
+    getDeliveries.mockResolvedValueOnce([makeDelivery({ status: 'in-transit' }), otherOrder]);
+    render(<DeliveryListPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Mark delivery D-9 as In transit' }));
+    await user.click(screen.getByRole('button', { name: 'Mark delivery D-1 as In transit' }));
+    await screen.findByRole('button', { name: 'Mark delivery D-1 as Delivered' });
+    finishOther({ _id: 'order-9', status: 'in-transit' });
+
+    expect(await screen.findByRole('button', { name: 'Mark delivery D-9 as Delivered' })).toBeInTheDocument();
+  });
+
+  test('keeps the table when the reload after a conflict fails', async () => {
+    const user = userEvent.setup();
+    getDeliveries.mockResolvedValueOnce([makeDelivery()]);
+    getDeliveries.mockRejectedValueOnce(new Error('Could not reach the server'));
+    updateOrderStatus.mockRejectedValue(Object.assign(new Error('Cannot change'), { status: 409 }));
+    render(<DeliveryListPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Mark delivery D-1 as In transit' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reload the list: Could not reach the server');
+    expect(screen.getByRole('table')).toBeInTheDocument();
   });
 
   test('filters completed and not completed deliveries', async () => {
