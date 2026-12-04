@@ -10,6 +10,8 @@ const { getCart, writeCart } = require('../../../src/services/cartService');
 const USER = '671a00000000000000000001';
 const A = '672b00000000000000000001';
 const B = '672b00000000000000000002';
+const C = '672b00000000000000000003';
+const D = '672b00000000000000000004';
 const product = (id = A, overrides = {}) => ({
   _id: id, name: 'Headphones', price: 10.25, imageUrl: 'https://example.com/image.png',
   quantityInStock: 4, cost: 7, ...overrides,
@@ -28,7 +30,7 @@ beforeEach(() => {
 
 describe('getCart', () => {
   test('returns an empty cart without creating a DB record', async () => {
-    await expect(getCart(USER)).resolves.toEqual({ items: [], itemCount: 0, total: 0 });
+    await expect(getCart(USER)).resolves.toEqual({ items: [], itemCount: 0, total: 0, adjustments: [] });
     expect(Cart.findOne).toHaveBeenCalledWith({ user: USER });
     expect(Cart.create).not.toHaveBeenCalled();
     expect(Product.find).not.toHaveBeenCalled();
@@ -39,6 +41,7 @@ describe('getCart', () => {
     const result = await getCart(USER);
     expect(result.itemCount).toBe(2);
     expect(result.total).toBe(20.5);
+    expect(result.adjustments).toEqual([]);
     expect(result.items[0]).toMatchObject({ productId: A, price: 10.25, quantity: 2 });
     expect(result.items[0]).not.toHaveProperty('cost');
     expect(select).toHaveBeenCalledWith('_id name price imageUrl quantityInStock');
@@ -48,6 +51,10 @@ describe('getCart', () => {
     Cart.findOne.mockResolvedValue({ items: [line(10)] });
     const result = await getCart(USER);
     expect(result.items[0].quantity).toBe(4);
+    expect(result.adjustments).toEqual([{
+      productId: A, name: 'Headphones', type: 'reduced', reason: 'stock_limit',
+      requestedQuantity: 10, quantity: 4,
+    }]);
     expect(Cart.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
@@ -84,7 +91,9 @@ describe('writeCart', () => {
 
   test('an empty PUT clears the cart', async () => {
     Cart.findOne.mockResolvedValue({ __v: 0, items: [line(2)] });
-    expect((await writeCart(USER, [], false)).items).toEqual([]);
+    const result = await writeCart(USER, [], false);
+    expect(result.items).toEqual([]);
+    expect(result.adjustments).toEqual([]);
     expect(Product.find).not.toHaveBeenCalled();
   });
 
@@ -95,6 +104,10 @@ describe('writeCart', () => {
       .toEqual([line(4), line(1, B)]);
     expect(result.itemCount).toBe(5);
     expect(result.total).toBe(51.25);
+    expect(result.adjustments).toEqual([{
+      productId: A, name: 'Headphones', type: 'reduced', reason: 'stock_limit',
+      requestedQuantity: 5, quantity: 4,
+    }]);
   });
 
   test('an empty guest cart keeps existing saved items', async () => {
@@ -183,5 +196,123 @@ describe('writeCart', () => {
   test('propagates unexpected write errors', async () => {
     Cart.create.mockRejectedValue(new Error('write failed'));
     await expect(writeCart(USER, [line(1)], false)).rejects.toThrow('write failed');
+  });
+});
+
+describe('cart stock adjustment reports', () => {
+  test('reports sold-out, reduced and deleted lines while retaining available products', async () => {
+    Cart.findOne.mockResolvedValue({ items: [line(3), line(6, B), line(1, C), line(2, D)] });
+    select.mockResolvedValue([
+      product(A, { quantityInStock: 0 }),
+      product(B, { name: 'Keyboard', quantityInStock: 2 }),
+      product(D, { name: 'Mouse', price: 5 }),
+    ]);
+
+    const result = await getCart(USER);
+
+    expect(result.adjustments).toEqual([
+      { productId: A, name: 'Headphones', type: 'removed', reason: 'out_of_stock', requestedQuantity: 3, quantity: 0 },
+      { productId: B, name: 'Keyboard', type: 'reduced', reason: 'stock_limit', requestedQuantity: 6, quantity: 2 },
+      { productId: C, name: null, type: 'removed', reason: 'product_not_found', requestedQuantity: 1, quantity: 0 },
+    ]);
+    expect(result.items.map(({ productId, quantity }) => ({ productId, quantity })))
+      .toEqual([line(2, B), line(2, D)]);
+    expect(result.itemCount).toBe(4);
+    expect(result.total).toBe(30.5);
+    expect(Cart.create).not.toHaveBeenCalled();
+    expect(Cart.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  test('returns an empty report when requested quantity equals the available stock', async () => {
+    const result = await writeCart(USER, [line(4)], false);
+    expect(result.adjustments).toEqual([]);
+  });
+
+  test('reports removals even when every requested product is unavailable', async () => {
+    select.mockResolvedValue([product(A, { quantityInStock: 0 })]);
+    const result = await writeCart(USER, [line(2), line(1, B)], false);
+    expect(result.items).toEqual([]);
+    expect(result.itemCount).toBe(0);
+    expect(result.total).toBe(0);
+    expect(result.adjustments).toEqual([
+      { productId: A, name: 'Headphones', type: 'removed', reason: 'out_of_stock', requestedQuantity: 2, quantity: 0 },
+      { productId: B, name: null, type: 'removed', reason: 'product_not_found', requestedQuantity: 1, quantity: 0 },
+    ]);
+    expect(Cart.create).toHaveBeenCalledWith({ user: USER, items: [] });
+  });
+
+  test('uses current DB names and stock instead of client-supplied report fields', async () => {
+    const result = await writeCart(USER, [{
+      ...line(7), name: 'Fake name', quantityInStock: 100, price: 0,
+      adjustments: [], reason: 'client reason',
+    }], false);
+    expect(result.adjustments).toEqual([{
+      productId: A, name: 'Headphones', type: 'reduced', reason: 'stock_limit',
+      requestedQuantity: 7, quantity: 4,
+    }]);
+    expect(result.adjustments[0]).not.toHaveProperty('cost');
+    expect(Cart.create).toHaveBeenCalledWith({ user: USER, items: [line(4)] });
+  });
+
+  test('combines duplicate product quantities into a single adjustment', async () => {
+    const result = await writeCart(USER, [line(3, A.toUpperCase()), line(3)], false);
+    expect(result.adjustments).toEqual([{
+      productId: A, name: 'Headphones', type: 'reduced', reason: 'stock_limit',
+      requestedQuantity: 6, quantity: 4,
+    }]);
+  });
+
+  test('does not describe an intentionally omitted PUT item as an inventory removal', async () => {
+    Cart.findOne.mockResolvedValue({ __v: 0, items: [line(1), line(1, B)] });
+    const result = await writeCart(USER, [line(1)], false);
+    expect(result.adjustments).toEqual([]);
+    expect(result.items.map((item) => item.productId)).toEqual([A]);
+  });
+
+  test('reports a saved product sold out even when the guest merge input is empty', async () => {
+    Cart.findOne.mockResolvedValue({ __v: 0, items: [line(2)] });
+    select.mockResolvedValue([product(A, { quantityInStock: 0 })]);
+    const result = await writeCart(USER, [], true);
+    expect(result.adjustments).toEqual([{
+      productId: A, name: 'Headphones', type: 'removed', reason: 'out_of_stock',
+      requestedQuantity: 2, quantity: 0,
+    }]);
+    expect(Cart.findOneAndUpdate).toHaveBeenCalledWith(
+      { user: USER, __v: 0 },
+      { $set: { items: [] }, $inc: { __v: 1 } },
+      { new: true, runValidators: true }
+    );
+  });
+
+  test('returns only the report from the successful version retry', async () => {
+    Cart.findOne.mockResolvedValueOnce({ __v: 0, items: [line(1)] })
+      .mockResolvedValueOnce({ __v: 1, items: [line(2)] });
+    select.mockResolvedValueOnce([product(A, { quantityInStock: 1 })])
+      .mockResolvedValueOnce([product(A, { quantityInStock: 4 })]);
+    Cart.findOneAndUpdate.mockResolvedValueOnce(null).mockResolvedValueOnce({});
+    const result = await writeCart(USER, [line(1)], true);
+    expect(result.items[0].quantity).toBe(3);
+    expect(result.adjustments).toEqual([]);
+  });
+
+  test('recalculates a reduced quantity after a concurrent write instead of reporting stale quantities', async () => {
+    Cart.findOne.mockResolvedValueOnce({ __v: 0, items: [line(1)] })
+      .mockResolvedValueOnce({ __v: 1, items: [line(4)] });
+    Cart.findOneAndUpdate.mockResolvedValueOnce(null).mockResolvedValueOnce({});
+    const result = await writeCart(USER, [line(1)], true);
+    expect(result.adjustments).toEqual([{
+      productId: A, name: 'Headphones', type: 'reduced', reason: 'stock_limit',
+      requestedQuantity: 5, quantity: 4,
+    }]);
+  });
+
+  test('does not repeat an old adjustment after a write stores the cleaned quantities', async () => {
+    Cart.create.mockImplementation(async (data) => {
+      Cart.findOne.mockResolvedValue({ ...data, __v: 0 });
+      return data;
+    });
+    const written = await writeCart(USER, [line(7)], false);
+    expect(written.adjustments).toHaveLength(1);
+    expect((await getCart(USER)).adjustments).toEqual([]);
   });
 });
