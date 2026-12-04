@@ -249,6 +249,14 @@ main.container {
   }
 }
 
+/* Shown under the navbar after the server rejected the login token */
+.session-notice {
+  padding: 10px 16px;
+  background-color: #fff4e5;
+  color: #8a4b00;
+  text-align: center;
+}
+
 /* Home page */
 .page-header h1 {
   margin: 0 0 4px;
