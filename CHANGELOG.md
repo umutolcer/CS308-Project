@@ -2,6 +2,29 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/). A new version is released from `dev` to `main` at the end of each sprint.
 
+## [0.3.0] - 2026-12-04
+
+The work of Sprint 3 that is merged so far: checkout, order history and delivery, comments with approval, and cart fixes. The invoice, ratings and the product manager pages follow in the next release.
+
+### Checkout and orders
+- Checkout page with the mock bank: login required, the delivery address starts with the home address, approved and declined cards, confirmation with the total (SCRUM-52)
+- The customer's own orders, newest first, and an order history page with the status (SCRUM-57, SCRUM-58)
+- Add to cart on the product detail page, disabled when the product is out of stock (SCRUM-75, with SCRUM-52)
+- The cart API reports products that were removed or reduced because of the stock (SCRUM-76)
+
+### Product manager
+- Delivery list with delivery ID, customer ID, product ID, quantity, total price, address and status; the status moves forward one step at a time, and two managers cannot both change it (SCRUM-60)
+- Staff accounts for the demo with `npm run seed:staff`; passwords are never printed or committed (SCRUM-60)
+
+### Ratings and comments
+- Comments only from customers with a delivered order, pending until a product manager approves or rejects them (SCRUM-71)
+
+### Fixed
+- One `main` landmark on the login and register pages (SCRUM-80)
+- Logged-in users are sent away from the login and register pages (SCRUM-116)
+- An expired session logs the user out and asks them to log in again (SCRUM-115)
+- Staff accounts no longer see cart actions (SCRUM-117)
+
 ## [0.2.0] - 2026-11-21
 
 First release to `main`. It contains the work of Sprint 1 and Sprint 2.
@@ -45,4 +68,5 @@ First release to `main`. It contains the work of Sprint 1 and Sprint 2.
 ### Tests
 - 359 backend tests and 238 frontend tests, all passing.
 
+[0.3.0]: https://github.com/umutolcer/CS308-Project/releases/tag/v0.3.0
 [0.2.0]: https://github.com/umutolcer/CS308-Project/releases/tag/v0.2.0
