@@ -71,6 +71,15 @@ describe('OrderHistoryPage', () => {
     expect(getMyOrders).not.toHaveBeenCalled();
   });
 
+  test('staff accounts see a note instead of an order list', () => {
+    authState.value = { user: { name: 'Pat', role: 'product_manager' }, loading: false };
+
+    renderPage();
+
+    expect(screen.getByText('Order history is only available for customer accounts.')).toBeInTheDocument();
+    expect(getMyOrders).not.toHaveBeenCalled();
+  });
+
   test('shows a loading message while the orders are being fetched', () => {
     getMyOrders.mockReturnValue(new Promise(() => {}));
 

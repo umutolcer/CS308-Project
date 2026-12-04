@@ -47,6 +47,13 @@ describe('Navbar authentication state', () => {
     expect(screen.getByRole('link', { name: 'My orders' })).toHaveAttribute('href', '/orders');
   });
 
+  test('staff accounts get no My orders link', () => {
+    authState.value = { user: { name: 'Pat', role: 'sales_manager' }, loading: false, logout };
+    renderNavbar();
+
+    expect(screen.queryByRole('link', { name: 'My orders' })).not.toBeInTheDocument();
+  });
+
   test('logged in: shows the user name and a logout button, no auth links', () => {
     authState.value = { user: { name: 'Ada' }, loading: false, logout };
     renderNavbar();
