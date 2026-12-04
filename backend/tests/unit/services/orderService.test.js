@@ -4,7 +4,7 @@ const NOW = new Date(2026, 10, 6);
 const ID_A = '672b00000000000000000001';
 const ID_B = '672b00000000000000000002';
 
-const user = { _id: '665f00000000000000000001', homeAddress: 'Tuzla, Istanbul' };
+const user = { _id: '665f00000000000000000001', name: 'Orkun Kağan Yücel', homeAddress: 'Tuzla, Istanbul' };
 const card = () => ({ number: '4242424242424242', name: 'Umut Olcer', expiry: '12/28', cvv: '123' });
 
 const productA = { _id: ID_A, name: 'MacBook Air', price: 44999, quantityInStock: 5 };
@@ -30,6 +30,12 @@ function setup({ products = [productA, productB], bankResult, stockResult } = {}
 const run = (input, deps) => createOrder({ user, card: card(), ...input }, deps);
 
 describe('createOrder', () => {
+  test('copies the account name for the invoice instead of accepting a request-supplied name', async () => {
+    const deps = setup();
+    await run({ items: [{ productId: ID_A, quantity: 1 }], customerName: 'Someone else' }, deps);
+    expect(deps.OrderModel.create.mock.calls[0][0].customerName).toBe(user.name);
+  });
+
   test('saves a processing order with the total from the database prices', async () => {
     // Arrange
     const deps = setup();
@@ -111,6 +117,39 @@ describe('createOrder', () => {
 
     // Assert
     expect(deps.OrderModel.create.mock.calls[0][0].deliveryAddress).toBe('Tuzla, Istanbul');
+  });
+
+  test('accepts a 500-character address after trimming', async () => {
+    const deps = setup();
+    await run({
+      items: [{ productId: ID_A, quantity: 1 }], deliveryAddress: `  ${'a'.repeat(500)}  `,
+    }, deps);
+    expect(deps.OrderModel.create.mock.calls[0][0].deliveryAddress).toBe('a'.repeat(500));
+  });
+
+  test.each([501, 100000])('rejects a %i-character address before any checkout side effects', async (length) => {
+    const deps = setup();
+    await expect(run({
+      items: [{ productId: ID_A, quantity: 1 }], deliveryAddress: 'a'.repeat(length),
+    }, deps)).rejects.toMatchObject({
+      status: 400, message: 'Delivery address must be at most 500 characters',
+    });
+    expect(deps.ProductModel.find).not.toHaveBeenCalled();
+    expect(deps.stock.decreaseStockForOrder).not.toHaveBeenCalled();
+    expect(deps.bank.charge).not.toHaveBeenCalled();
+    expect(deps.OrderModel.create).not.toHaveBeenCalled();
+  });
+
+  test.each([undefined, null])('checks the home-address fallback when deliveryAddress is %p', async (deliveryAddress) => {
+    const deps = setup();
+    await expect(run({
+      user: { ...user, homeAddress: 'a'.repeat(501) },
+      items: [{ productId: ID_A, quantity: 1 }], deliveryAddress,
+    }, deps)).rejects.toMatchObject({ status: 400 });
+    expect(deps.ProductModel.find).not.toHaveBeenCalled();
+    expect(deps.stock.decreaseStockForOrder).not.toHaveBeenCalled();
+    expect(deps.bank.charge).not.toHaveBeenCalled();
+    expect(deps.OrderModel.create).not.toHaveBeenCalled();
   });
 
   test('merges two lines of the same product', async () => {
