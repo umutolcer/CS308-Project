@@ -59,6 +59,14 @@ describe('App routing', () => {
     expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
   });
 
+  test.each(['/', '/login', '/register', '/cart'])('%s has exactly one main landmark', (path) => {
+    // Arrange & Act
+    renderAt(path);
+
+    // Assert
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
   test('cart path shows the cart page', () => {
     // Arrange & Act
     renderAt('/cart');
@@ -74,6 +82,14 @@ describe('App routing', () => {
     // Assert
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Deliveries' })).not.toBeInTheDocument();
+  });
+
+  test('checkout path sends a guest to the login page', () => {
+    // Arrange & Act
+    renderAt('/checkout');
+
+    // Assert
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   });
 
   test.each(['/', '/products/abc123', '/login', '/register', '/does-not-exist'])(
