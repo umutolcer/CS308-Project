@@ -1,3 +1,4 @@
+import { notifySessionExpired } from '../auth/sessionEvents';
 import { getToken } from '../auth/tokenStorage';
 
 // Adds "Authorization: Bearer <token>" when the user is logged in
@@ -14,7 +15,16 @@ export class ApiError extends Error {
   }
 }
 
+// A 401 on a request that carried a token means the token expired or was rejected.
+// A failed login is also a 401, but it says nothing about the session. A token that
+// changed while the request was running belongs to a new session, so leave it alone.
+function checkSession(response, path, sentToken) {
+  if (response.status !== 401 || !sentToken || path === '/auth/login') return;
+  if (getToken() === sentToken) notifySessionExpired();
+}
+
 export async function apiGet(path) {
+  const token = getToken();
   let response;
   try {
     response = await fetch(`/api${path}`, {
@@ -26,6 +36,7 @@ export async function apiGet(path) {
   }
 
   if (!response.ok) {
+    checkSession(response, path, token);
     // The backend sends { error } on failures, but fall back if the body is not JSON
     const body = await response.json().catch(() => ({}));
     throw toApiError(response, body);
@@ -44,6 +55,7 @@ export async function apiPut(path, data) {
 
 async function sendJson(method, path, data) {
   let response;
+  const token = getToken();
   try {
     response = await fetch(`/api${path}`, {
       method,
@@ -58,6 +70,7 @@ async function sendJson(method, path, data) {
   }
 
   if (!response.ok) {
+    checkSession(response, path, token);
     const body = await response.json().catch(() => ({}));
     throw toApiError(response, body);
   }

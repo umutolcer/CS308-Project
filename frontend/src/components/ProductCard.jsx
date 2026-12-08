@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import placeholderImage from '../assets/product-placeholder.svg';
+import { useAuth } from '../auth/authContext';
 import { useCart } from '../cart/cartContext';
 import { formatPrice } from '../utils/formatPrice';
+import { canShop } from '../utils/roles';
 
 export default function ProductCard({ product }) {
   // Seed images come from an external service, so fall back if one fails to load
@@ -12,6 +14,7 @@ export default function ProductCard({ product }) {
   const outOfStock = product.quantityInStock === 0;
 
   const { addItem, getQuantity, loading, error, needsReview } = useCart();
+  const { user } = useAuth();
   const quantityInCart = getQuantity(product._id);
   // Out-of-stock products stay visible but cannot be added, and the cart never holds more than the stock
   const canAdd = !loading && !error && !needsReview && !outOfStock && quantityInCart < product.quantityInStock;
@@ -33,17 +36,19 @@ export default function ProductCard({ product }) {
         </div>
       </Link>
       {/* The button sits outside the link, so clicking it does not open the detail page */}
-      <div className="product-card-actions">
-        <button
-          type="button"
-          className="button product-card-add"
-          disabled={!canAdd}
-          onClick={() => addItem(product)}
-        >
-          Add to cart
-        </button>
-        {quantityInCart > 0 && <span className="product-card-in-cart">{quantityInCart} in cart</span>}
-      </div>
+      {canShop(user) && (
+        <div className="product-card-actions">
+          <button
+            type="button"
+            className="button product-card-add"
+            disabled={!canAdd}
+            onClick={() => addItem(product)}
+          >
+            Add to cart
+          </button>
+          {quantityInCart > 0 && <span className="product-card-in-cart">{quantityInCart} in cart</span>}
+        </div>
+      )}
     </article>
   );
 }
