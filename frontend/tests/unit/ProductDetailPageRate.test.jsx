@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { getProductById } from '../../src/api/products';
-import { getComments, getReviewEligibility, submitRating } from '../../src/api/reviews';
+import { submitRating } from '../../src/api/reviews';
 import ProductDetailPage from '../../src/pages/ProductDetailPage';
 
 const { authState } = vi.hoisted(() => ({ authState: { value: { user: null } } }));
@@ -14,10 +14,7 @@ vi.mock('../../src/api/products', () => ({
 }));
 
 vi.mock('../../src/api/reviews', () => ({
-  getReviewEligibility: vi.fn(),
   submitRating: vi.fn(),
-  getComments: vi.fn(),
-  submitComment: vi.fn(),
 }));
 
 vi.mock('../../src/auth/authContext', () => ({
@@ -51,7 +48,6 @@ describe('ProductDetailPage rating', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     authState.value = { user: null };
-    getComments.mockResolvedValue([]);
   });
 
   test('a guest does not see the stars', async () => {
@@ -64,8 +60,7 @@ describe('ProductDetailPage rating', () => {
   });
 
   test('after rating, the average and the count are refreshed', async () => {
-    authState.value = { user: { name: 'Ada' } };
-    getReviewEligibility.mockResolvedValue({ canRate: true, canComment: false });
+    authState.value = { user: { name: 'Ada', role: 'customer' } };
     submitRating.mockResolvedValue({});
     getProductById
       .mockResolvedValueOnce({ ...product, averageRating: 4, ratingCount: 1 })
