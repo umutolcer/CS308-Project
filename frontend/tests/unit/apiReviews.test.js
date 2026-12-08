@@ -1,26 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { apiGet, apiPost } from '../../src/api/client';
-import { getReviewEligibility, submitRating } from '../../src/api/reviews';
+import { apiPost } from '../../src/api/client';
+import { submitRating } from '../../src/api/reviews';
 
 vi.mock('../../src/api/client', () => ({
-  apiGet: vi.fn(),
   apiPost: vi.fn(),
 }));
 
 describe('reviews API', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-  });
-
-  test('getReviewEligibility asks the backend for the product', async () => {
-    apiGet.mockResolvedValue({ canRate: true, canComment: false });
-
-    await expect(getReviewEligibility('abc')).resolves.toEqual({
-      canRate: true,
-      canComment: false,
-    });
-    expect(apiGet).toHaveBeenCalledWith('/products/abc/review-eligibility');
   });
 
   test('submitRating posts the value', async () => {
@@ -32,10 +21,10 @@ describe('reviews API', () => {
   });
 
   test('the product id is encoded', async () => {
-    apiGet.mockResolvedValue({});
+    apiPost.mockResolvedValue({});
 
-    await getReviewEligibility('a/b');
+    await submitRating('a/b', 5);
 
-    expect(apiGet).toHaveBeenCalledWith('/products/a%2Fb/review-eligibility');
+    expect(apiPost).toHaveBeenCalledWith('/products/a%2Fb/ratings', { value: 5 });
   });
 });

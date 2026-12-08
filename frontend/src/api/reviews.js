@@ -1,12 +1,8 @@
-import { apiGet, apiPost } from './client';
+import { apiPost } from './client';
 
 const base = (productId) => `/products/${encodeURIComponent(productId)}`;
 
-// Answers { canRate, canComment }; needs a logged-in user
-export function getReviewEligibility(productId) {
-  return apiGet(`${base(productId)}/review-eligibility`);
-}
-
+// Only customers can rate; the backend rejects ratings from users without a delivered purchase
 export function submitRating(productId, value) {
   return apiPost(`${base(productId)}/ratings`, { value });
 }

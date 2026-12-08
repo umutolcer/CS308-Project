@@ -2,13 +2,12 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { getReviewEligibility, submitRating } from '../../src/api/reviews';
+import { submitRating } from '../../src/api/reviews';
 import ProductReviews from '../../src/components/ProductReviews';
 
 const { authState } = vi.hoisted(() => ({ authState: { value: { user: null } } }));
 
 vi.mock('../../src/api/reviews', () => ({
-  getReviewEligibility: vi.fn(),
   submitRating: vi.fn(),
 }));
 
@@ -16,6 +15,7 @@ vi.mock('../../src/auth/authContext', () => ({
   useAuth: () => authState.value,
 }));
 
+const customer = { user: { name: 'Ada', role: 'customer' } };
 let onRated;
 
 function renderReviews() {
@@ -31,53 +31,48 @@ describe('ProductReviews rating', () => {
     onRated = vi.fn();
   });
 
-  test('a guest sees nothing and nothing is requested', () => {
+  test('a guest sees nothing', () => {
     const { container } = renderReviews();
 
     expect(container).toBeEmptyDOMElement();
-    expect(getReviewEligibility).not.toHaveBeenCalled();
   });
 
-  test('a customer who cannot rate sees no stars', async () => {
-    authState.value = { user: { name: 'Ada' } };
-    getReviewEligibility.mockResolvedValue({ canRate: false, canComment: false });
-    renderReviews();
+  test('a user who is not a customer sees no stars', () => {
+    authState.value = { user: { name: 'Pat', role: 'product_manager' } };
+    const { container } = renderReviews();
 
-    await vi.waitFor(() => expect(getReviewEligibility).toHaveBeenCalledWith('abc'));
-
-    expect(screen.queryByRole('group', { name: /^Rate / })).not.toBeInTheDocument();
+    expect(container).toBeEmptyDOMElement();
   });
 
-  test('a customer who can rate sees five clickable stars', async () => {
-    authState.value = { user: { name: 'Ada' } };
-    getReviewEligibility.mockResolvedValue({ canRate: true, canComment: false });
+  test('a customer sees five clickable stars', () => {
+    authState.value = customer;
     renderReviews();
 
-    expect(await screen.findAllByRole('button', { name: /^Rate \d stars?$/ })).toHaveLength(5);
+    expect(screen.getAllByRole('button', { name: /^Rate \d stars?$/ })).toHaveLength(5);
   });
 
   test('clicking a star sends the rating, thanks the customer and asks for a refresh', async () => {
-    authState.value = { user: { name: 'Ada' } };
-    getReviewEligibility.mockResolvedValue({ canRate: true, canComment: false });
+    authState.value = customer;
     submitRating.mockResolvedValue({});
     renderReviews();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Rate 4 stars' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate 4 stars' }));
 
     expect(submitRating).toHaveBeenCalledWith('abc', 4);
     expect(await screen.findByText('Thanks! You rated this product 4 out of 5.')).toBeInTheDocument();
     expect(onRated).toHaveBeenCalledTimes(1);
   });
 
-  test('a failed rating shows the error and does not refresh', async () => {
-    authState.value = { user: { name: 'Ada' } };
-    getReviewEligibility.mockResolvedValue({ canRate: true, canComment: false });
-    submitRating.mockRejectedValue(new Error('Could not reach the server'));
+  test('a rating refused by the backend shows its message and does not refresh', async () => {
+    authState.value = customer;
+    submitRating.mockRejectedValue(new Error('You can only rate products you received'));
     renderReviews();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Rate 2 stars' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Rate 2 stars' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'You can only rate products you received',
+    );
     expect(onRated).not.toHaveBeenCalled();
   });
 });
