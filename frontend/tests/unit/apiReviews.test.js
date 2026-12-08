@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { apiGet, apiPost } from '../../src/api/client';
 import { getReviewEligibility, submitRating } from '../../src/api/reviews';
+import { getComments } from '../../src/api/reviews';
 
 vi.mock('../../src/api/client', () => ({
   apiGet: vi.fn(),
@@ -37,5 +38,24 @@ describe('reviews API', () => {
     await getReviewEligibility('a/b');
 
     expect(apiGet).toHaveBeenCalledWith('/products/a%2Fb/review-eligibility');
+  });
+
+  test('getComments returns the list from { comments }', async () => {
+    apiGet.mockResolvedValue({ comments: [{ _id: 'c1', text: 'Great' }] });
+
+    await expect(getComments('abc')).resolves.toEqual([{ _id: 'c1', text: 'Great' }]);
+    expect(apiGet).toHaveBeenCalledWith('/products/abc/comments');
+  });
+
+  test('getComments also accepts a bare array', async () => {
+    apiGet.mockResolvedValue([{ _id: 'c1', text: 'Great' }]);
+
+    await expect(getComments('abc')).resolves.toEqual([{ _id: 'c1', text: 'Great' }]);
+  });
+
+  test('getComments returns an empty list when the answer has no comments', async () => {
+    apiGet.mockResolvedValue({});
+
+    await expect(getComments('abc')).resolves.toEqual([]);
   });
 });

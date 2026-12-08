@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { getReviewEligibility, submitRating } from '../../src/api/reviews';
+import { getComments, getReviewEligibility, submitRating } from '../../src/api/reviews';
 import ProductReviews from '../../src/components/ProductReviews';
 
 const { authState } = vi.hoisted(() => ({ authState: { value: { user: null } } }));
@@ -10,12 +10,15 @@ const { authState } = vi.hoisted(() => ({ authState: { value: { user: null } } }
 vi.mock('../../src/api/reviews', () => ({
   getReviewEligibility: vi.fn(),
   submitRating: vi.fn(),
+  getComments: vi.fn(),
+  submitComment: vi.fn(),
 }));
 
 vi.mock('../../src/auth/authContext', () => ({
   useAuth: () => authState.value,
 }));
 
+const loggedIn = { user: { name: 'Ada' } };
 let onRated;
 
 function renderReviews() {
@@ -29,17 +32,20 @@ describe('ProductReviews rating', () => {
     vi.resetAllMocks();
     authState.value = { user: null };
     onRated = vi.fn();
+    getComments.mockResolvedValue([]);
   });
 
-  test('a guest sees nothing and nothing is requested', () => {
-    const { container } = renderReviews();
+  test('a guest sees no stars and nothing is requested for eligibility', async () => {
+    renderReviews();
 
-    expect(container).toBeEmptyDOMElement();
+    await screen.findByText('No comments yet.');
+
+    expect(screen.queryByRole('group', { name: /^Rate / })).not.toBeInTheDocument();
     expect(getReviewEligibility).not.toHaveBeenCalled();
   });
 
   test('a customer who cannot rate sees no stars', async () => {
-    authState.value = { user: { name: 'Ada' } };
+    authState.value = loggedIn;
     getReviewEligibility.mockResolvedValue({ canRate: false, canComment: false });
     renderReviews();
 
@@ -49,7 +55,7 @@ describe('ProductReviews rating', () => {
   });
 
   test('a customer who can rate sees five clickable stars', async () => {
-    authState.value = { user: { name: 'Ada' } };
+    authState.value = loggedIn;
     getReviewEligibility.mockResolvedValue({ canRate: true, canComment: false });
     renderReviews();
 
@@ -57,7 +63,7 @@ describe('ProductReviews rating', () => {
   });
 
   test('clicking a star sends the rating, thanks the customer and asks for a refresh', async () => {
-    authState.value = { user: { name: 'Ada' } };
+    authState.value = loggedIn;
     getReviewEligibility.mockResolvedValue({ canRate: true, canComment: false });
     submitRating.mockResolvedValue({});
     renderReviews();
@@ -70,7 +76,7 @@ describe('ProductReviews rating', () => {
   });
 
   test('a failed rating shows the error and does not refresh', async () => {
-    authState.value = { user: { name: 'Ada' } };
+    authState.value = loggedIn;
     getReviewEligibility.mockResolvedValue({ canRate: true, canComment: false });
     submitRating.mockRejectedValue(new Error('Could not reach the server'));
     renderReviews();
@@ -79,5 +85,46 @@ describe('ProductReviews rating', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');
     expect(onRated).not.toHaveBeenCalled();
+  });
+});
+
+describe('ProductReviews comments', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    authState.value = { user: null };
+    onRated = vi.fn();
+  });
+
+  test('requests the comments of the product', async () => {
+    getComments.mockResolvedValue([]);
+    renderReviews();
+
+    await screen.findByText('No comments yet.');
+
+    expect(getComments).toHaveBeenCalledWith('abc');
+  });
+
+  test('shows a loading indicator while the comments load', () => {
+    getComments.mockReturnValue(new Promise(() => {}));
+    renderReviews();
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading comments');
+  });
+
+  test('guests also see the approved comments', async () => {
+    getComments.mockResolvedValue([
+      { _id: 'c1', text: 'Great sound', user: { name: 'Ada' }, createdAt: '2026-11-20T12:00:00Z' },
+    ]);
+    renderReviews();
+
+    expect(await screen.findByText('Great sound')).toBeInTheDocument();
+    expect(screen.getByText('Ada')).toBeInTheDocument();
+  });
+
+  test('shows an error when the comments cannot be loaded', async () => {
+    getComments.mockRejectedValue(new Error('Could not reach the server'));
+    renderReviews();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');
   });
 });

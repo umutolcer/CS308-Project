@@ -1,24 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { submitRating } from '../api/reviews';
+import { getComments, submitRating } from '../api/reviews';
 import { useReviewEligibility } from '../reviews/useReviewEligibility';
+import CommentList from './CommentList';
 import StarRating from './StarRating';
 
 export default function ProductReviews({ productId, productName, onRated }) {
   const { canRate } = useReviewEligibility(productId);
-  const [status, setStatus] = useState({ type: 'idle' });
+  const [ratingStatus, setRatingStatus] = useState({ type: 'idle' });
+  const [comments, setComments] = useState({ status: 'loading' });
 
-  // Only customers who can rate see the stars
-  if (!canRate) return null;
+  useEffect(() => {
+    let cancelled = false;
+    setComments({ status: 'loading' });
+
+    getComments(productId)
+      .then((list) => {
+        if (!cancelled) setComments({ status: 'ready', list });
+      })
+      .catch((err) => {
+        if (!cancelled) setComments({ status: 'error', message: err.message });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [productId]);
 
   const handleRate = async (value) => {
-    setStatus({ type: 'saving' });
+    setRatingStatus({ type: 'saving' });
     try {
       await submitRating(productId, value);
-      setStatus({ type: 'done', value });
+      setRatingStatus({ type: 'done', value });
       onRated?.();
     } catch (err) {
-      setStatus({
+      setRatingStatus({
         type: 'error',
         message: err.status === 401 ? 'Your session has expired. Please log in again.' : err.message,
       });
@@ -27,19 +43,42 @@ export default function ProductReviews({ productId, productName, onRated }) {
 
   return (
     <section className="reviews">
-      <h2>Rate this product</h2>
-      <StarRating
-        productName={productName}
-        disabled={status.type === 'saving'}
-        onRate={handleRate}
-      />
-      <p
-        className={status.type === 'error' ? 'field-error' : 'rating-note'}
-        role={status.type === 'error' ? 'alert' : undefined}
-      >
-        {status.type === 'done' && `Thanks! You rated this product ${status.value} out of 5.`}
-        {status.type === 'error' && status.message}
-      </p>
+      <h2>Reviews</h2>
+
+      {canRate && (
+        <div className="reviews-block">
+          <h3>Rate this product</h3>
+          <StarRating
+            productName={productName}
+            disabled={ratingStatus.type === 'saving'}
+            onRate={handleRate}
+          />
+          <p
+            className={ratingStatus.type === 'error' ? 'field-error' : 'rating-note'}
+            role={ratingStatus.type === 'error' ? 'alert' : undefined}
+          >
+            {ratingStatus.type === 'done' &&
+              `Thanks! You rated this product ${ratingStatus.value} out of 5.`}
+            {ratingStatus.type === 'error' && ratingStatus.message}
+          </p>
+        </div>
+      )}
+
+      <div className="reviews-block">
+        <h3>Comments</h3>
+        {comments.status === 'loading' && (
+          <div className="status-message" role="status">
+            <span className="spinner" aria-hidden="true" />
+            <p>Loading comments...</p>
+          </div>
+        )}
+        {comments.status === 'error' && (
+          <p className="field-error" role="alert">
+            {comments.message}
+          </p>
+        )}
+        {comments.status === 'ready' && <CommentList comments={comments.list} />}
+      </div>
     </section>
   );
 }
