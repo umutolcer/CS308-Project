@@ -4,9 +4,10 @@ import { getComments, submitRating } from '../api/reviews';
 import { useReviewEligibility } from '../reviews/useReviewEligibility';
 import CommentList from './CommentList';
 import StarRating from './StarRating';
+import CommentForm from './CommentForm';
 
 export default function ProductReviews({ productId, productName, onRated }) {
-  const { canRate } = useReviewEligibility(productId);
+  const { canRate, canComment } = useReviewEligibility();
   const [ratingStatus, setRatingStatus] = useState({ type: 'idle' });
   const [comments, setComments] = useState({ status: 'loading' });
 
@@ -61,6 +62,13 @@ export default function ProductReviews({ productId, productName, onRated }) {
               `Thanks! You rated this product ${ratingStatus.value} out of 5.`}
             {ratingStatus.type === 'error' && ratingStatus.message}
           </p>
+        </div>
+      )}
+
+      {canComment && (
+        <div className="reviews-block">
+          <h3>Leave a comment</h3>
+          <CommentForm productId={productId} />
         </div>
       )}
 

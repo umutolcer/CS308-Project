@@ -10,6 +10,7 @@ const { authState } = vi.hoisted(() => ({ authState: { value: { user: null } } }
 vi.mock('../../src/api/reviews', () => ({
   submitRating: vi.fn(),
   getComments: vi.fn(),
+  submitComment: vi.fn(),
 }));
 
 vi.mock('../../src/auth/authContext', () => ({
@@ -100,7 +101,7 @@ describe('ProductReviews comments', () => {
   });
 
   test('shows a loading indicator while the comments load', () => {
-    getComments.mockReturnValue(new Promise(() => {}));
+    getComments.mockReturnValue(new Promise(() => { }));
     renderReviews();
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading comments');
@@ -121,5 +122,33 @@ describe('ProductReviews comments', () => {
     renderReviews();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');
+  });
+
+  test('a customer sees the comment form', async () => {
+    authState.value = customer;
+    getComments.mockResolvedValue([]);
+    renderReviews();
+
+    expect(await screen.findByLabelText('Your comment')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send comment' })).toBeInTheDocument();
+  });
+
+  test('staff accounts do not see the comment form', async () => {
+    authState.value = { user: { name: 'Pat', role: 'product_manager' } };
+    getComments.mockResolvedValue([]);
+    renderReviews();
+
+    await screen.findByText('No comments yet.');
+
+    expect(screen.queryByLabelText('Your comment')).not.toBeInTheDocument();
+  });
+
+  test('a guest does not see the comment form', async () => {
+    getComments.mockResolvedValue([]);
+    renderReviews();
+
+    await screen.findByText('No comments yet.');
+
+    expect(screen.queryByLabelText('Your comment')).not.toBeInTheDocument();
   });
 });

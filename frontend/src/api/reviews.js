@@ -1,4 +1,4 @@
-import { apiPost } from './client';
+import { apiGet, apiPost } from './client';
 
 const base = (productId) => `/products/${encodeURIComponent(productId)}`;
 
@@ -11,4 +11,8 @@ export function submitRating(productId, value) {
 export async function getComments(productId) {
   const data = await apiGet(`${base(productId)}/comments`);
   return Array.isArray(data) ? data : (data?.comments ?? []);
+}
+
+export function submitComment(productId, text) {
+  return apiPost(`${base(productId)}/comments`, { text });
 }

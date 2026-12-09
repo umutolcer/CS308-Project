@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { getProductById } from '../../src/api/products';
-import { submitRating } from '../../src/api/reviews';
+import { getComments, submitRating } from '../../src/api/reviews';
 import ProductDetailPage from '../../src/pages/ProductDetailPage';
 
 const { authState } = vi.hoisted(() => ({ authState: { value: { user: null } } }));
@@ -15,6 +15,7 @@ vi.mock('../../src/api/products', () => ({
 
 vi.mock('../../src/api/reviews', () => ({
   submitRating: vi.fn(),
+  getComments: vi.fn(),
 }));
 
 vi.mock('../../src/auth/authContext', () => ({
@@ -48,6 +49,7 @@ describe('ProductDetailPage rating', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     authState.value = { user: null };
+    getComments.mockResolvedValue([]);
   });
 
   test('a guest does not see the stars', async () => {

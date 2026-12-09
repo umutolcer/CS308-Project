@@ -33,4 +33,15 @@ describe('useReviewEligibility', () => {
 
     expect(result.current.canRate).toBe(false);
   });
+
+  test('a customer can comment, a guest and staff cannot', () => {
+    authState.value = { user: { name: 'Ada', role: 'customer' } };
+    expect(renderHook(() => useReviewEligibility()).result.current.canComment).toBe(true);
+
+    authState.value = { user: null };
+    expect(renderHook(() => useReviewEligibility()).result.current.canComment).toBe(false);
+
+    authState.value = { user: { name: 'Pat', role: 'product_manager' } };
+    expect(renderHook(() => useReviewEligibility()).result.current.canComment).toBe(false);
+  });
 });

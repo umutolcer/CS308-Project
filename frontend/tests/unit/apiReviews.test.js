@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { apiGet, apiPost } from '../../src/api/client';
-import { getComments, submitRating } from '../../src/api/reviews';
+import { getComments, submitRating, submitComment } from '../../src/api/reviews';
 
 vi.mock('../../src/api/client', () => ({
   apiGet: vi.fn(),
@@ -45,5 +45,13 @@ describe('reviews API', () => {
     apiGet.mockResolvedValue({});
 
     await expect(getComments('abc')).resolves.toEqual([]);
+  });
+
+  test('submitComment posts the text', async () => {
+    apiPost.mockResolvedValue({});
+
+    await submitComment('abc', 'Great sound');
+
+    expect(apiPost).toHaveBeenCalledWith('/products/abc/comments', { text: 'Great sound' });
   });
 });
