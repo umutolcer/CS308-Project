@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const { createOrder, OrderError } = require('../services/orderService');
+const { sendInvoiceEmail } = require('../services/invoiceEmail');
 const { listMyOrders } = require('../services/myOrdersService');
 
 // POST /api/orders
@@ -14,9 +15,9 @@ async function placeOrder(req, res) {
 
   const { items, deliveryAddress, card } = req.body || {};
 
+  let order;
   try {
-    const order = await createOrder({ user, items, deliveryAddress, card });
-    return res.status(201).json({ order });
+    order = await createOrder({ user, items, deliveryAddress, card });
   } catch (err) {
     // Expected problems (bad input, missing stock, declined payment) are answered
     // directly; anything else goes to the central error handler as a 500
@@ -25,6 +26,17 @@ async function placeOrder(req, res) {
     }
     throw err;
   }
+
+  // This must stay AFTER createOrder: mail failure must never undo a successful
+  // payment, restore its stock, or return an error that invites another checkout.
+  try {
+    await sendInvoiceEmail(order, user);
+  } catch {
+    // SMTP errors may contain credentials or message contents. Log the order
+    // reference only, without logging the raw error or mail configuration.
+    console.error(`Invoice email failed for order ${order._id}; the order remains saved.`);
+  }
+  return res.status(201).json({ order });
 }
 
 // GET /api/orders/mine
