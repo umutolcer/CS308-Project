@@ -2,7 +2,8 @@ const mongoose = require('mongoose');
 
 // Allowed roles for the store. New accounts are always created as customers;
 // the other roles are assigned manually for staff accounts.
-const ROLES = ['customer', 'sales_manager', 'product_manager', 'support_agent'];
+const STAFF_ROLES = ['sales_manager', 'product_manager', 'support_agent'];
+const ROLES = ['customer', ...STAFF_ROLES];
 
 const userSchema = new mongoose.Schema({
     // MongoDB creates the user's `_id` automatically.
@@ -62,3 +63,4 @@ const User = mongoose.model('User', userSchema);
 
 module.exports = User;
 module.exports.ROLES = ROLES;
+module.exports.STAFF_ROLES = STAFF_ROLES;
