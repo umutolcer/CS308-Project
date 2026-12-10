@@ -4,6 +4,7 @@ const Order = require('../models/Order');
 const mockBank = require('./mockBank');
 const stockService = require('./stockService');
 const { validateCard } = require('../utils/validateCard');
+const { MAX_DELIVERY_ADDRESS_LENGTH } = require('../utils/orderLimits');
 
 const MAX_LINES_PER_ORDER = 50;
 
@@ -72,6 +73,11 @@ async function createOrder(
   if (!address) {
     throw new OrderError('Delivery address is required', 400);
   }
+  // Reject an oversized address before reserving stock or charging the card.
+  // This also applies when checkout falls back to the account's home address.
+  if (address.length > MAX_DELIVERY_ADDRESS_LENGTH) {
+    throw new OrderError(`Delivery address must be at most ${MAX_DELIVERY_ADDRESS_LENGTH} characters`, 400);
+  }
 
   const cardError = validateCard(card, now);
   if (cardError) {
@@ -116,6 +122,7 @@ async function createOrder(
     // the CVV are not passed on past this point
     return await OrderModel.create({
       user: user._id,
+      customerName: user.name,
       items: lines,
       totalPrice,
       deliveryAddress: address,

@@ -210,3 +210,7 @@ POST /api/orders          (customers only)
 Customers register on the site, but staff accounts cannot. `npm run seed:staff` (in `backend/`) creates a product manager, a sales manager and a support agent that do not exist yet (`product.manager@store.test`, `sales.manager@store.test`, `support.agent@store.test`). Existing accounts are never changed, so it is safe to run twice.
 
 The random passwords are written to `backend/staff-credentials.local.txt`, which Git ignores, and are never printed or committed. Share them with the team in private, not in the repository.
+
+## Demo data
+
+`npm run seed:demo` (in `backend/`, after `npm run seed`) prepares the Progress Demo: two customer accounts (`demo.customer@store.test` for the live checkout, `spare.customer@store.test` as a spare), one delivered order on the spare account so rating and commenting can be shown, and one pending comment for the comment approval page. Like the staff seed, it never changes what already exists, and the new passwords go to the same ignored `staff-credentials.local.txt` file. The seeded order does not change the stock.
