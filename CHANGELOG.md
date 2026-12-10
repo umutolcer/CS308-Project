@@ -2,21 +2,26 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/). A new version is released from `dev` to `main` at the end of each sprint.
 
-## [0.3.0] - 2026-12-04
+## [0.3.0] - 2026-12-10
 
-The work of Sprint 3 that is merged so far: checkout, order history and delivery, comments with approval, and cart fixes. The invoice, ratings and the product manager pages follow in the next release.
+The work of Sprint 3: checkout, invoices, order history and delivery, ratings and comments with approval, the product manager pages, and cart fixes.
 
 ### Checkout and orders
 - Checkout page with the mock bank: login required, the delivery address starts with the home address, approved and declined cards, confirmation with the total (SCRUM-52)
 - The customer's own orders, newest first, and an order history page with the status (SCRUM-57, SCRUM-58)
 - Add to cart on the product detail page, disabled when the product is out of stock (SCRUM-75, with SCRUM-52)
 - The cart API reports products that were removed or reduced because of the stock (SCRUM-76)
+- A protected PDF invoice for each order, only for its owner or staff (SCRUM-63), and the invoice emailed after a successful payment (SCRUM-66)
 
 ### Product manager
 - Delivery list with delivery ID, customer ID, product ID, quantity, total price, address and status; the status moves forward one step at a time, and two managers cannot both change it (SCRUM-60)
 - Staff accounts for the demo with `npm run seed:staff`; passwords are never printed or committed (SCRUM-60)
+- Delivery list page for product managers at `/manager/deliveries`, with filters and one-step status changes; other roles are sent away (SCRUM-61)
+- Comment approval page at `/manager/comments` to approve or reject pending comments (SCRUM-73)
+- Demo customers, a delivered order and a pending comment with `npm run seed:demo` (SCRUM-78)
 
 ### Ratings and comments
+- Ratings from 1 to 5 stars on delivered products, with the average and the count (SCRUM-68)
 - Comments only from customers with a delivered order, pending until a product manager approves or rejects them (SCRUM-71)
 
 ### Fixed
