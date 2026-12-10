@@ -556,6 +556,10 @@ main.container {
   font-weight: 600;
 }
 
+.stock-status-low {
+  color: #b54708;
+}
+
 .badge-out {
   background-color: #fef3f2;
   color: #b42318;
