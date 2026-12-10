@@ -466,6 +466,21 @@ main.container {
   color: #b42318;
 }
 
+.auth-notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #ecfdf3;
+  color: #067647;
+  font-size: 0.9rem;
+}
+
+.auth-switch {
+  margin: 20px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
 /* Submit button */
 .auth-form button[type='submit'] {
   margin-top: 8px;
