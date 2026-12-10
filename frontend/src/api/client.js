@@ -45,6 +45,25 @@ export async function apiGet(path) {
   return response.json();
 }
 
+// Same as apiGet, but for files (for example a PDF): answers with a Blob instead of JSON
+export async function apiGetBlob(path) {
+  const token = getToken();
+  let response;
+  try {
+    response = await fetch(`/api${path}`, { headers: withAuth({}) });
+  } catch {
+    throw new ApiError('Could not reach the server', 0);
+  }
+
+  if (!response.ok) {
+    checkSession(response, path, token);
+    const body = await response.json().catch(() => ({}));
+    throw toApiError(response, body);
+  }
+
+  return response.blob();
+}
+
 export async function apiPost(path, data) {
   return sendJson('POST', path, data);
 }
