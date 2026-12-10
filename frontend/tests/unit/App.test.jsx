@@ -75,6 +75,15 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { name: 'Your cart' })).toBeInTheDocument();
   });
 
+  test('delivery list path sends a logged-out visitor to the login page', () => {
+    // Arrange & Act
+    renderAt('/manager/deliveries');
+
+    // Assert
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Deliveries' })).not.toBeInTheDocument();
+  });
+
   test('checkout path sends a guest to the login page', () => {
     // Arrange & Act
     renderAt('/checkout');
