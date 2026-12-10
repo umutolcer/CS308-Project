@@ -33,7 +33,12 @@ export default function Navbar() {
             <>
               {/* Staff accounts cannot place orders, so they have no order history */}
               {canShop(user) && <NavLink to="/orders">My orders</NavLink>}
-              {user.role === 'product_manager' && <NavLink to="/manager/deliveries">Deliveries</NavLink>}
+              {user.role === 'product_manager' && (
+                <>
+                  <NavLink to="/manager/deliveries">Deliveries</NavLink>
+                  <NavLink to="/manager/comments">Comments</NavLink>
+                </>
+              )}
               <span className="navbar-user">{user.name || user.email}</span>
               <button type="button" className="navbar-logout" onClick={handleLogout}>
                 Log out
