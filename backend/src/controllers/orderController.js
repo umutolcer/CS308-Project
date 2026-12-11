@@ -2,6 +2,7 @@ const User = require('../models/User');
 const { createOrder, OrderError } = require('../services/orderService');
 const { sendInvoiceEmail } = require('../services/invoiceEmail');
 const { listMyOrders } = require('../services/myOrdersService');
+const { cancelOrder: cancelOrderForUser } = require('../services/cancelOrderService');
 
 // POST /api/orders
 // Body: { items: [{ productId, quantity }], deliveryAddress?, card: { number, name, expiry, cvv } }
@@ -53,4 +54,18 @@ async function myOrders(req, res) {
   }
 }
 
-module.exports = { placeOrder, myOrders };
+// PATCH /api/orders/:id/cancel
+// The customer cancels their own order while it is processing; the stock goes back.
+async function cancelOrder(req, res) {
+  try {
+    const order = await cancelOrderForUser(req.params.id, req.user.id);
+    return res.json({ order });
+  } catch (err) {
+    if (err instanceof OrderError) {
+      return res.status(err.status).json({ error: err.message });
+    }
+    throw err;
+  }
+}
+
+module.exports = { placeOrder, myOrders, cancelOrder };

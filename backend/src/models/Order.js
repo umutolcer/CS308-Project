@@ -2,8 +2,9 @@ const mongoose = require('mongoose');
 const { MAX_DELIVERY_ADDRESS_LENGTH } = require('../utils/orderLimits');
 
 // Allowed order statuses. New orders start as "processing"; the product manager
-// moves them to "in-transit" and "delivered" later.
-const ORDER_STATUSES = ['processing', 'in-transit', 'delivered'];
+// moves them to "in-transit" and "delivered" later. A customer can cancel an
+// order while it is still "processing".
+const ORDER_STATUSES = ['processing', 'in-transit', 'delivered', 'cancelled'];
 
 /*
  * Each line stores a snapshot of the product name and price at purchase time,
