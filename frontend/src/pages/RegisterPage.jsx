@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { validateEmail, validateHomeAddress, validateName, validatePassword } from '../utils/validators';
 import { registerUser } from '../api/auth';
 import PasswordField from '../components/PasswordField';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  // Where the guest was going before logging in (the checkout), passed on to the login page
+  const from = useLocation().state?.from;
   const [values, setValues] = useState({
     name: '',
     email: '',
@@ -42,7 +44,7 @@ export default function RegisterPage() {
         homeAddress: values.homeAddress.trim(),
         password: values.password,
       });
-      navigate('/login');
+      navigate('/login', { state: { registered: true, email: values.email.trim(), ...(from ? { from } : {}) } });
     } catch (err) {
       setApiError(err.message);
     } finally {
@@ -119,6 +121,13 @@ export default function RegisterPage() {
           {submitting ? 'Registering...' : 'Register'}
         </button>
       </form>
+
+      <p className="auth-switch">
+        Already have an account?{' '}
+        <Link to="/login" state={from ? { from } : undefined}>
+          Log in
+        </Link>
+      </p>
     </section>
   );
 }

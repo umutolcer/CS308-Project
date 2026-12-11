@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../auth/authContext';
 import PasswordField from '../components/PasswordField';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 
 // One message for wrong email and wrong password, so the form doesn't reveal which was wrong
 const GENERIC_ERROR = 'Invalid email or password';
@@ -9,10 +9,17 @@ const GENERIC_ERROR = 'Invalid email or password';
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  // Guests sent here from a protected page (checkout) return to it after logging in
-  const redirectTo = location.state?.from?.pathname ?? '/';
+  // Guests sent here from a protected page (checkout) return to it after logging in.
+  // The register page passes the same state on, so a new customer also comes back.
+  const from = location.state?.from;
+  const redirectTo = from?.pathname ?? '/';
+  const fromCheckout = from?.pathname === '/checkout';
+  const registered = location.state?.registered === true;
   const { login } = useAuth();
-  const [values, setValues] = useState({ email: '', password: '' });
+  const [values, setValues] = useState({
+    email: typeof location.state?.email === 'string' ? location.state.email : '',
+    password: '',
+  });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -44,7 +51,17 @@ export default function LoginPage() {
   return (
     <section className="auth-page">
       <h1>Log in</h1>
-      <p className="auth-subtitle">Welcome back. Enter your details to continue.</p>
+      <p className="auth-subtitle">
+        {fromCheckout
+          ? 'Log in to complete your purchase. Your cart is saved.'
+          : 'Welcome back. Enter your details to continue.'}
+      </p>
+
+      {registered && (
+        <p className="auth-notice" role="status">
+          Your account was created. Log in to continue.
+        </p>
+      )}
 
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="form-field">
@@ -73,6 +90,13 @@ export default function LoginPage() {
           {submitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
+
+      <p className="auth-switch">
+        New here?{' '}
+        <Link to="/register" state={from ? { from } : undefined}>
+          Create an account
+        </Link>
+      </p>
     </section>
   );
 }
