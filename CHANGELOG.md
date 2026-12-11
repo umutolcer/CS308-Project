@@ -12,6 +12,8 @@ The work of Sprint 3: checkout, invoices, order history and delivery, ratings an
 - Add to cart on the product detail page, disabled when the product is out of stock (SCRUM-75, with SCRUM-52)
 - The cart API reports products that were removed or reduced because of the stock (SCRUM-76)
 - A protected PDF invoice for each order, only for its owner or staff (SCRUM-63), and the invoice emailed after a successful payment (SCRUM-66)
+- The invoice is shown on the order confirmation page right after payment, with a PDF download (SCRUM-64)
+- The product page says "Only N left in stock" when 3 or fewer units are left (SCRUM-119)
 
 ### Product manager
 - Delivery list with delivery ID, customer ID, product ID, quantity, total price, address and status; the status moves forward one step at a time, and two managers cannot both change it (SCRUM-60)
@@ -23,12 +25,15 @@ The work of Sprint 3: checkout, invoices, order history and delivery, ratings an
 ### Ratings and comments
 - Ratings from 1 to 5 stars on delivered products, with the average and the count (SCRUM-68)
 - Comments only from customers with a delivered order, pending until a product manager approves or rejects them (SCRUM-71)
+- Star rating on the product detail page for customers, with the average and the count (SCRUM-69)
+- Approved comments on the product detail page and a comment form with a "waiting for approval" message (SCRUM-72)
 
 ### Fixed
 - One `main` landmark on the login and register pages (SCRUM-80)
 - Logged-in users are sent away from the login and register pages (SCRUM-116)
 - An expired session logs the user out and asks them to log in again (SCRUM-115)
 - Staff accounts no longer see cart actions (SCRUM-117)
+- A customer who signs up during checkout now goes back to the checkout after logging in (SCRUM-118)
 
 ## [0.2.0] - 2026-11-21
 
