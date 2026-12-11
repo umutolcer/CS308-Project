@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { getProductById } from '../../src/api/products';
-import { submitRating } from '../../src/api/reviews';
+import { getComments, submitRating } from '../../src/api/reviews';
 import ProductDetailPage from '../../src/pages/ProductDetailPage';
 
 const { authState } = vi.hoisted(() => ({ authState: { value: { user: null } } }));
@@ -15,6 +15,7 @@ vi.mock('../../src/api/products', () => ({
 
 vi.mock('../../src/api/reviews', () => ({
   submitRating: vi.fn(),
+  getComments: vi.fn(),
 }));
 
 vi.mock('../../src/auth/authContext', () => ({
@@ -48,27 +49,48 @@ describe('ProductDetailPage rating', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     authState.value = { user: null };
+    getComments.mockResolvedValue([]);
   });
 
   test('a guest does not see the stars', async () => {
-    getProductById.mockResolvedValue({ ...product, averageRating: 4, ratingCount: 1 });
+    getProductById.mockResolvedValue({
+      ...product,
+      averageRating: 4,
+      ratingCount: 1,
+    });
+
     renderPage();
 
     await screen.findByText('4.0 (1 rating)');
 
-    expect(screen.queryByRole('button', { name: 'Rate 5 stars' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Rate 5 stars' }),
+    ).not.toBeInTheDocument();
   });
 
   test('after rating, the average and the count are refreshed', async () => {
     authState.value = { user: { name: 'Ada', role: 'customer' } };
     submitRating.mockResolvedValue({});
+
     getProductById
-      .mockResolvedValueOnce({ ...product, averageRating: 4, ratingCount: 1 })
-      .mockResolvedValueOnce({ ...product, averageRating: 4.5, ratingCount: 2 });
+      .mockResolvedValueOnce({
+        ...product,
+        averageRating: 4,
+        ratingCount: 1,
+      })
+      .mockResolvedValueOnce({
+        ...product,
+        averageRating: 4.5,
+        ratingCount: 2,
+      });
+
     renderPage();
 
     expect(await screen.findByText('4.0 (1 rating)')).toBeInTheDocument();
-    await userEvent.click(await screen.findByRole('button', { name: 'Rate 5 stars' }));
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Rate 5 stars' }),
+    );
 
     expect(submitRating).toHaveBeenCalledWith('abc', 5);
     expect(await screen.findByText('4.5 (2 ratings)')).toBeInTheDocument();

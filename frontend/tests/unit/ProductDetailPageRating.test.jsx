@@ -9,6 +9,10 @@ vi.mock('../../src/api/products', () => ({
   getProductById: vi.fn(),
 }));
 
+vi.mock('../../src/components/ProductReviews', () => ({
+  default: () => null,
+}));
+
 const product = {
   _id: 'abc',
   name: 'Sony WH-1000XM5',
@@ -38,14 +42,24 @@ describe('ProductDetailPage rating summary', () => {
   });
 
   test('shows the average rating and the number of ratings', async () => {
-    getProductById.mockResolvedValue({ ...product, averageRating: 4.5, ratingCount: 12 });
+    getProductById.mockResolvedValue({
+      ...product,
+      averageRating: 4.5,
+      ratingCount: 12,
+    });
+
     renderPage();
 
     expect(await screen.findByText('4.5 (12 ratings)')).toBeInTheDocument();
   });
 
   test('shows a message when the product has no ratings', async () => {
-    getProductById.mockResolvedValue({ ...product, averageRating: null, ratingCount: 0 });
+    getProductById.mockResolvedValue({
+      ...product,
+      averageRating: null,
+      ratingCount: 0,
+    });
+
     renderPage();
 
     expect(await screen.findByText('No ratings yet')).toBeInTheDocument();

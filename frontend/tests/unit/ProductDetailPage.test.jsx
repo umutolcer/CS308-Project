@@ -10,6 +10,7 @@ import { ApiError } from '../../src/api/client';
 vi.mock('../../src/api/products', () => ({
     getProductById: vi.fn(),
 }));
+vi.mock('../../src/components/ProductReviews', () => ({ default: () => null }));
 
 const product = {
     _id: 'abc',
