@@ -752,6 +752,66 @@ main.container {
   text-align: center;
 }
 
+/* Ratings */
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--color-muted);
+}
+
+.rating-summary-empty {
+  font-size: 0.9rem;
+}
+
+.stars {
+  color: #f5a524;
+  letter-spacing: 2px;
+}
+
+
+.reviews {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.reviews h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.star-rating {
+  display: flex;
+  gap: 4px;
+}
+
+.star-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-border);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star-button-active {
+  color: #f5a524;
+}
+
+.star-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rating-note {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
 /* Product detail actions */
 .product-detail-actions {
   display: flex;

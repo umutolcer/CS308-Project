@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-
 import { getProductById } from '../api/products';
 import placeholderImage from '../assets/product-placeholder.svg';
 import { formatPrice } from '../utils/formatPrice';
+import RatingSummary from '../components/RatingSummary';
+import ProductReviews from '../components/ProductReviews';
 import { useCart } from '../cart/cartContext';
 
 // Label and value of each extra property; properties without a value are not shown
@@ -89,6 +90,12 @@ export default function ProductDetailPage() {
     ([, value]) => value,
   );
 
+  // After a rating, reload the product so the average and count are up to date (no loading screen)
+  const refreshProduct = () =>
+    getProductById(id)
+      .then((fresh) => setState({ status: 'success', product: fresh }))
+      .catch(() => { });
+
   return (
     <article>
       <Link to="/" className="back-link">
@@ -106,6 +113,7 @@ export default function ProductDetailPage() {
         <div className="product-detail-info">
           <h1>{product.name}</h1>
           <p className="product-detail-price">{formatPrice(product.price)}</p>
+          <RatingSummary average={product.averageRating} count={product.ratingCount} />
 
           {product.description && (
             <p className="product-detail-description">{product.description}</p>
@@ -143,6 +151,11 @@ export default function ProductDetailPage() {
           </dl>
         </div>
       </div>
+      <ProductReviews
+        productId={product._id}
+        productName={product.name}
+        onRated={refreshProduct}
+      />
     </article>
   );
 }
