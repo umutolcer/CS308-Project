@@ -6,6 +6,7 @@ import { formatPrice } from '../utils/formatPrice';
 import RatingSummary from '../components/RatingSummary';
 import ProductReviews from '../components/ProductReviews';
 import { useCart } from '../cart/cartContext';
+import { isLowStock, stockLabel } from '../utils/stockLabel';
 
 // Label and value of each extra property; properties without a value are not shown
 const DETAILS = [
@@ -124,7 +125,9 @@ export default function ProductDetailPage() {
               <span className="badge badge-out">Out of stock</span>
             </p>
           ) : (
-            <p className="stock-status">{product.quantityInStock} in stock</p>
+            <p className={isLowStock(product.quantityInStock) ? 'stock-status stock-status-low' : 'stock-status'}>
+              {stockLabel(product.quantityInStock)}
+            </p>
           )}
 
           <div className="product-detail-actions">
