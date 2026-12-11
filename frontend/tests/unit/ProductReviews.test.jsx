@@ -22,7 +22,11 @@ let onRated;
 
 function renderReviews() {
   return render(
-    <ProductReviews productId="abc" productName="Sony WH-1000XM5" onRated={onRated} />,
+    <ProductReviews
+      productId="abc"
+      productName="Sony WH-1000XM5"
+      onRated={onRated}
+    />,
   );
 }
 
@@ -39,7 +43,9 @@ describe('ProductReviews rating', () => {
 
     await screen.findByText('No comments yet.');
 
-    expect(screen.queryByRole('group', { name: /^Rate / })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: /^Rate / }),
+    ).not.toBeInTheDocument();
   });
 
   test('a user who is not a customer sees no stars', async () => {
@@ -48,14 +54,18 @@ describe('ProductReviews rating', () => {
 
     await screen.findByText('No comments yet.');
 
-    expect(screen.queryByRole('group', { name: /^Rate / })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('group', { name: /^Rate / }),
+    ).not.toBeInTheDocument();
   });
 
   test('a customer sees five clickable stars', async () => {
     authState.value = customer;
     renderReviews();
 
-    expect(await screen.findAllByRole('button', { name: /^Rate \d stars?$/ })).toHaveLength(5);
+    expect(
+      await screen.findAllByRole('button', { name: /^Rate \d stars?$/ }),
+    ).toHaveLength(5);
   });
 
   test('clicking a star sends the rating, thanks the customer and asks for a refresh', async () => {
@@ -63,19 +73,27 @@ describe('ProductReviews rating', () => {
     submitRating.mockResolvedValue({});
     renderReviews();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Rate 4 stars' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Rate 4 stars' }),
+    );
 
     expect(submitRating).toHaveBeenCalledWith('abc', 4);
-    expect(await screen.findByText('Thanks! You rated this product 4 out of 5.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Thanks! You rated this product 4 out of 5.'),
+    ).toBeInTheDocument();
     expect(onRated).toHaveBeenCalledTimes(1);
   });
 
   test('a rating refused by the backend shows its message and does not refresh', async () => {
     authState.value = customer;
-    submitRating.mockRejectedValue(new Error('You can only rate products from your delivered orders'));
+    submitRating.mockRejectedValue(
+      new Error('You can only rate products from your delivered orders'),
+    );
     renderReviews();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Rate 2 stars' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Rate 2 stars' }),
+    );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'You can only rate products from your delivered orders',
@@ -101,7 +119,7 @@ describe('ProductReviews comments', () => {
   });
 
   test('shows a loading indicator while the comments load', () => {
-    getComments.mockReturnValue(new Promise(() => { }));
+    getComments.mockReturnValue(new Promise(() => {}));
     renderReviews();
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading comments');
@@ -109,7 +127,12 @@ describe('ProductReviews comments', () => {
 
   test('guests also see the approved comments', async () => {
     getComments.mockResolvedValue([
-      { _id: 'c1', text: 'Great sound', user: { name: 'Ada' }, createdAt: '2026-11-20T12:00:00Z' },
+      {
+        _id: 'c1',
+        text: 'Great sound',
+        user: { name: 'Ada' },
+        createdAt: '2026-11-20T12:00:00Z',
+      },
     ]);
     renderReviews();
 
@@ -121,7 +144,9 @@ describe('ProductReviews comments', () => {
     getComments.mockRejectedValue(new Error('Could not reach the server'));
     renderReviews();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not reach the server',
+    );
   });
 
   test('a customer sees the comment form', async () => {
@@ -130,11 +155,15 @@ describe('ProductReviews comments', () => {
     renderReviews();
 
     expect(await screen.findByLabelText('Your comment')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send comment' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Send comment' }),
+    ).toBeInTheDocument();
   });
 
   test('staff accounts do not see the comment form', async () => {
-    authState.value = { user: { name: 'Pat', role: 'product_manager' } };
+    authState.value = {
+      user: { name: 'Pat', role: 'product_manager' },
+    };
     getComments.mockResolvedValue([]);
     renderReviews();
 

@@ -7,7 +7,7 @@ import StarRating from './StarRating';
 import CommentForm from './CommentForm';
 
 export default function ProductReviews({ productId, productName, onRated }) {
-  const { canRate, canComment } = useReviewEligibility();
+  const { canRate, canComment } = useReviewEligibility(productId);
   const [ratingStatus, setRatingStatus] = useState({ type: 'idle' });
   const [comments, setComments] = useState({ status: 'loading' });
 
@@ -17,10 +17,14 @@ export default function ProductReviews({ productId, productName, onRated }) {
 
     getComments(productId)
       .then((list) => {
-        if (!cancelled) setComments({ status: 'ready', list });
+        if (!cancelled) {
+          setComments({ status: 'ready', list });
+        }
       })
       .catch((err) => {
-        if (!cancelled) setComments({ status: 'error', message: err.message });
+        if (!cancelled) {
+          setComments({ status: 'error', message: err.message });
+        }
       });
 
     return () => {
@@ -30,6 +34,7 @@ export default function ProductReviews({ productId, productName, onRated }) {
 
   const handleRate = async (value) => {
     setRatingStatus({ type: 'saving' });
+
     try {
       await submitRating(productId, value);
       setRatingStatus({ type: 'done', value });
@@ -37,7 +42,10 @@ export default function ProductReviews({ productId, productName, onRated }) {
     } catch (err) {
       setRatingStatus({
         type: 'error',
-        message: err.status === 401 ? 'Your session has expired. Please log in again.' : err.message,
+        message:
+          err.status === 401
+            ? 'Your session has expired. Please log in again.'
+            : err.message,
       });
     }
   };
@@ -55,7 +63,9 @@ export default function ProductReviews({ productId, productName, onRated }) {
             onRate={handleRate}
           />
           <p
-            className={ratingStatus.type === 'error' ? 'field-error' : 'rating-note'}
+            className={
+              ratingStatus.type === 'error' ? 'field-error' : 'rating-note'
+            }
             role={ratingStatus.type === 'error' ? 'alert' : undefined}
           >
             {ratingStatus.type === 'done' &&
@@ -74,18 +84,23 @@ export default function ProductReviews({ productId, productName, onRated }) {
 
       <div className="reviews-block">
         <h3>Comments</h3>
+
         {comments.status === 'loading' && (
           <div className="status-message" role="status">
             <span className="spinner" aria-hidden="true" />
             <p>Loading comments...</p>
           </div>
         )}
+
         {comments.status === 'error' && (
           <p className="field-error" role="alert">
             {comments.message}
           </p>
         )}
-        {comments.status === 'ready' && <CommentList comments={comments.list} />}
+
+        {comments.status === 'ready' && (
+          <CommentList comments={comments.list} />
+        )}
       </div>
     </section>
   );

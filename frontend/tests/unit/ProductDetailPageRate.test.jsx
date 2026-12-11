@@ -53,24 +53,44 @@ describe('ProductDetailPage rating', () => {
   });
 
   test('a guest does not see the stars', async () => {
-    getProductById.mockResolvedValue({ ...product, averageRating: 4, ratingCount: 1 });
+    getProductById.mockResolvedValue({
+      ...product,
+      averageRating: 4,
+      ratingCount: 1,
+    });
+
     renderPage();
 
     await screen.findByText('4.0 (1 rating)');
 
-    expect(screen.queryByRole('button', { name: 'Rate 5 stars' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Rate 5 stars' }),
+    ).not.toBeInTheDocument();
   });
 
   test('after rating, the average and the count are refreshed', async () => {
     authState.value = { user: { name: 'Ada', role: 'customer' } };
     submitRating.mockResolvedValue({});
+
     getProductById
-      .mockResolvedValueOnce({ ...product, averageRating: 4, ratingCount: 1 })
-      .mockResolvedValueOnce({ ...product, averageRating: 4.5, ratingCount: 2 });
+      .mockResolvedValueOnce({
+        ...product,
+        averageRating: 4,
+        ratingCount: 1,
+      })
+      .mockResolvedValueOnce({
+        ...product,
+        averageRating: 4.5,
+        ratingCount: 2,
+      });
+
     renderPage();
 
     expect(await screen.findByText('4.0 (1 rating)')).toBeInTheDocument();
-    await userEvent.click(await screen.findByRole('button', { name: 'Rate 5 stars' }));
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Rate 5 stars' }),
+    );
 
     expect(submitRating).toHaveBeenCalledWith('abc', 5);
     expect(await screen.findByText('4.5 (2 ratings)')).toBeInTheDocument();

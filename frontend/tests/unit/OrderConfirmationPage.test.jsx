@@ -1,9 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { getInvoicePdf } from '../../src/api/orders';
 import OrderConfirmationPage from '../../src/pages/OrderConfirmationPage';
 import { formatPrice } from '../../src/utils/formatPrice';
+
+vi.mock('../../src/api/orders', () => ({ getInvoicePdf: vi.fn() }));
 
 function renderPage(entry) {
   return render(
@@ -16,6 +19,20 @@ function renderPage(entry) {
 }
 
 describe('OrderConfirmationPage', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    // The invoice request stays pending unless a test says otherwise
+    getInvoicePdf.mockReturnValue(new Promise(() => {}));
+    vi.stubGlobal('URL', Object.assign(Object.create(URL), {
+      createObjectURL: vi.fn(() => 'blob:invoice-o1'),
+      revokeObjectURL: vi.fn(),
+    }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   test('shows the order number and the total paid', () => {
     renderPage({
       pathname: '/order-confirmation',
@@ -57,5 +74,24 @@ describe('OrderConfirmationPage', () => {
     });
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  test('shows the invoice of the new order under the confirmation', async () => {
+    // Arrange
+    getInvoicePdf.mockResolvedValue(new Blob(['%PDF-1.7'], { type: 'application/pdf' }));
+
+    // Act
+    renderPage({ pathname: '/order-confirmation', state: { order: { _id: 'o1', totalPrice: 100 } } });
+
+    // Assert
+    expect(screen.getByRole('heading', { name: 'Invoice' })).toBeInTheDocument();
+    expect(await screen.findByTitle('Invoice PDF')).toHaveAttribute('src', 'blob:invoice-o1');
+    expect(getInvoicePdf).toHaveBeenCalledWith('o1');
+  });
+
+  test('does not ask for an invoice when there is no order', () => {
+    renderPage('/order-confirmation');
+
+    expect(getInvoicePdf).not.toHaveBeenCalled();
   });
 });

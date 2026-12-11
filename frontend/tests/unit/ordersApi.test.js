@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { apiGet } from '../../src/api/client';
-import { getMyOrders } from '../../src/api/orders';
+import { apiGet, apiGetBlob } from '../../src/api/client';
+import { getInvoicePdf, getMyOrders } from '../../src/api/orders';
 
 vi.mock('../../src/api/client', () => ({
   apiGet: vi.fn(),
+  apiGetBlob: vi.fn(),
+  apiPost: vi.fn(),
 }));
 
 describe('orders API', () => {
@@ -46,5 +48,39 @@ describe('orders API', () => {
     apiGet.mockRejectedValue(error);
 
     await expect(getMyOrders()).rejects.toBe(error);
+  });
+
+  test('getInvoicePdf requests the invoice of the given order and returns the PDF', async () => {
+    // Arrange
+    const pdf = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+    apiGetBlob.mockResolvedValue(pdf);
+
+    // Act
+    const result = await getInvoicePdf('665f1c2b9a1d4e0012345678');
+
+    // Assert
+    expect(apiGetBlob).toHaveBeenCalledWith('/orders/665f1c2b9a1d4e0012345678/invoice');
+    expect(result).toBe(pdf);
+  });
+
+  test('getInvoicePdf escapes the order id so it stays one path segment', async () => {
+    apiGetBlob.mockResolvedValue(new Blob(['x']));
+
+    await getInvoicePdf('a/b?c');
+
+    expect(apiGetBlob).toHaveBeenCalledWith('/orders/a%2Fb%3Fc/invoice');
+  });
+
+  test('getInvoicePdf rejects an empty file', async () => {
+    apiGetBlob.mockResolvedValue(new Blob([]));
+
+    await expect(getInvoicePdf('o1')).rejects.toThrow('The server returned an empty invoice');
+  });
+
+  test('getInvoicePdf passes API errors through unchanged', async () => {
+    const error = Object.assign(new Error('Order not found'), { status: 404 });
+    apiGetBlob.mockRejectedValue(error);
+
+    await expect(getInvoicePdf('o1')).rejects.toBe(error);
   });
 });
