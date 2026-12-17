@@ -1280,3 +1280,25 @@ main.container {
 .button-reject {
   background-color: #b42318;
 }
+
+/* Category page */
+.category-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.category-form .form-field {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+.category-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.category-confirm {
+  font-weight: 600;
+}
