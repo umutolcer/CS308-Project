@@ -18,6 +18,7 @@ import OrderHistoryPage from './pages/OrderHistoryPage';
 import DeliveryListPage from './pages/DeliveryListPage';
 import CommentApprovalPage from './pages/CommentApprovalPage';
 import RequireRole from './auth/RequireRole';
+import ProfilePage from './pages/ProfilePage';
 
 // The router itself lives in main.jsx so tests can wrap App in a MemoryRouter.
 // CartProvider wraps every page, so the navbar, product cards and cart page share one cart.
@@ -36,6 +37,14 @@ export default function App() {
           <Route path="checkout" element={<ProtectedRoute> <CheckoutPage /> </ProtectedRoute>} />
           <Route path="order-confirmation" element={<ProtectedRoute> <OrderConfirmationPage /> </ProtectedRoute>} />
           <Route path="orders" element={<OrderHistoryPage />} />
+          <Route
+            path="profile"
+            element={
+              <RequireRole roles={['customer']}>
+                <ProfilePage />
+              </RequireRole>
+            }
+          />
           <Route
             path="manager/deliveries"
             element={
