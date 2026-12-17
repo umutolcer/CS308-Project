@@ -76,6 +76,28 @@ export async function apiPatch(path, data) {
   return sendJson('PATCH', path, data);
 }
 
+// DELETE has no request body. A 204 answer has no JSON either, so fall back to {}
+export async function apiDelete(path) {
+  const token = getToken();
+  let response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method: 'DELETE',
+      headers: withAuth({ Accept: 'application/json' }),
+    });
+  } catch {
+    throw new ApiError('Could not reach the server', 0);
+  }
+
+  if (!response.ok) {
+    checkSession(response, path, token);
+    const body = await response.json().catch(() => ({}));
+    throw toApiError(response, body);
+  }
+
+  return response.json().catch(() => ({}));
+}
+
 async function sendJson(method, path, data) {
   let response;
   const token = getToken();
