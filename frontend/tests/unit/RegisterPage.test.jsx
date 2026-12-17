@@ -19,12 +19,14 @@ async function fillAndSubmit({
   name = 'Ada Lovelace',
   email,
   homeAddress = '1 Main St',
+  taxId = '1234567890',
   password,
 }) {
   const user = userEvent.setup();
   if (name) await user.type(screen.getByLabelText('Name'), name);
   if (email) await user.type(screen.getByLabelText('Email'), email);
   if (homeAddress) await user.type(screen.getByLabelText('Home address'), homeAddress);
+  if (taxId) await user.type(screen.getByLabelText('Tax ID'), taxId);
   if (password) await user.type(screen.getByLabelText('Password'), password);
   await user.click(screen.getByRole('button', { name: 'Register' }));
 }
@@ -80,6 +82,7 @@ describe('RegisterPage', () => {
       name: 'Ada Lovelace',
       email: 'ada@example.com',
       homeAddress: '1 Main St',
+      taxId: '1234567890',
       password: 'longenough',
     });
   });
@@ -136,6 +139,7 @@ describe('RegisterPage', () => {
 
     expect(screen.getByText('Name is required')).toBeInTheDocument();
     expect(screen.getByText('Home address is required')).toBeInTheDocument();
+    expect(screen.queryByText('Tax ID is required')).not.toBeInTheDocument();
     expect(screen.queryByText('Email is required')).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });

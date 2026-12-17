@@ -1,7 +1,7 @@
 import { apiGet, apiPost } from './client';
 
-export function registerUser({ name, email, homeAddress, password }) {
-  return apiPost('/auth/register', { name, email, homeAddress, password });
+export function registerUser({ name, email, homeAddress, taxId, password }) {
+  return apiPost('/auth/register', { name, email, homeAddress, taxId, password });
 }
 
 // Resolves to { token, user }
