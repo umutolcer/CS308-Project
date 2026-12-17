@@ -39,6 +39,9 @@ export default function Navbar() {
                   <NavLink to="/manager/comments">Comments</NavLink>
                 </>
               )}
+              {user.role === 'sales_manager' && (
+                <NavLink to="/manager/invoices">Invoices</NavLink>
+              )}
               <span className="navbar-user">{user.name || user.email}</span>
               <button type="button" className="navbar-logout" onClick={handleLogout}>
                 Log out
