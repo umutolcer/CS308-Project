@@ -1280,3 +1280,15 @@ main.container {
 .button-reject {
   background-color: #b42318;
 }
+
+/* Invoices page (SCRUM-110) */
+.invoice-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 0.5rem;
+}
+.invoice-filter .form-field {
+  margin: 0;
+}
