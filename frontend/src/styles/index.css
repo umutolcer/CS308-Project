@@ -1292,3 +1292,16 @@ main.container {
 .invoice-filter .form-field {
   margin: 0;
 }
+
+.invoice-toolbar {
+  margin-bottom: 1rem;
+}
+
+/* Print only the invoice list: hide the navigation, footer, form and buttons */
+@media print {
+  .navbar,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}
