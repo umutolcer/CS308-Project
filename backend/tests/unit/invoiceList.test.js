@@ -14,6 +14,7 @@ const order = {
   customerName: 'Test Customer',
   createdAt: new Date('2026-12-31T23:59:59.999Z'),
   totalPrice: 42,
+  status: 'processing',
   items: [{ name: 'Headphones', quantity: 1, unitPrice: 42 }],
   deliveryAddress: 'Test address',
   payment: { cardLast4: '4242', transactionId: 'private' },
@@ -89,6 +90,17 @@ describe('GET /api/invoices', () => {
     } });
   });
 
+  test.each(['in-transit', 'delivered', 'cancelled'])('includes %s orders with their status', async status => {
+    const otherId = '672b000000000000000000ac';
+    orders.lean.mockResolvedValueOnce([order, { ...order, _id: otherId, status }]);
+    const res = await list().expect(200);
+    expect(orders.select).toHaveBeenCalledWith(expect.stringMatching(/\bstatus\b/));
+    expect(res.body.invoices).toMatchObject([
+      { orderId: order._id, status: 'processing' },
+      { orderId: otherId, status },
+    ]);
+  });
+
   test('keeps older orders without a saved customer name', async () => {
     orders.lean.mockResolvedValueOnce([{ ...order, customerName: undefined }]);
     const res = await list().expect(200);
@@ -110,6 +122,7 @@ describe('GET /api/invoices', () => {
         createdAt: order.createdAt.toISOString(),
         customerName: order.customerName,
         totalPrice: order.totalPrice,
+        status: order.status,
         pdfUrl: `/api/orders/${order._id}/invoice`,
       }]);
       expect(Order.findById).not.toHaveBeenCalled();

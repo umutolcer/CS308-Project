@@ -39,7 +39,7 @@ async function listInvoices(req, res) {
   const endExclusive = new Date(to);
   endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
   const orders = await Order.find({ createdAt: { $gte: from, $lt: endExclusive } })
-    .select('_id createdAt customerName totalPrice')
+    .select('_id createdAt customerName totalPrice status')
     .sort({ createdAt: -1, _id: -1 })
     .lean();
 
@@ -50,6 +50,7 @@ async function listInvoices(req, res) {
     createdAt: order.createdAt,
     customerName: order.customerName || null,
     totalPrice: order.totalPrice,
+    status: order.status,
     pdfUrl: `/api/orders/${order._id}/invoice`,
   }));
   res.set('Cache-Control', 'private, no-store');
