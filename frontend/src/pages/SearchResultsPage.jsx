@@ -106,7 +106,7 @@ export default function SearchResultsPage() {
           </div>
 
           {products.length === 0 ? (
-            <p className="status-message">No products found</p>
+            <p className="status-message status-empty">No products found</p>
           ) : (
             <ProductGrid products={products} />
           )}

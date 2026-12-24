@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
 
   if (state.status === 'notfound') {
     return (
-      <section className="status-message not-found">
+      <section className="status-message status-empty">
         <h1>Product not found</h1>
         <p>We couldn't find the product you are looking for.</p>
         <Link to="/" className="button">

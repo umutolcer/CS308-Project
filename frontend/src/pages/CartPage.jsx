@@ -70,7 +70,7 @@ export default function CartPage() {
 
     if (items.length === 0) {
         return (
-            <section className="status-message cart-empty">
+            <section className="status-message status-empty">
                 <h1>Your cart</h1>
                 <p>Your cart is empty.</p>
                 <Link to="/" className="button">

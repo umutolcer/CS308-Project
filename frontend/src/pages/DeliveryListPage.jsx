@@ -174,7 +174,7 @@ export default function DeliveryListPage() {
       )}
 
       {status === 'ready' && deliveries.length === 0 && (
-        <p className="status-message">There are no deliveries yet.</p>
+        <p className="status-message status-empty">There are no deliveries yet.</p>
       )}
 
       {status === 'ready' && deliveries.length > 0 && (
@@ -199,7 +199,7 @@ export default function DeliveryListPage() {
           </div>
 
           {visibleDeliveries.length === 0 ? (
-            <p className="status-message">No deliveries match this filter.</p>
+            <p className="status-message status-empty">No deliveries match this filter.</p>
           ) : (
             <div className="table-wrapper">
               <table className="delivery-table">
