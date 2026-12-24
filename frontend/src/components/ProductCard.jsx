@@ -8,7 +8,7 @@ import { formatPrice } from '../utils/formatPrice';
 import { canShop } from '../utils/roles';
 
 export default function ProductCard({ product }) {
-  // Seed images come from an external service, so fall back if one fails to load
+  // Staff can enter any image address, so fall back if one fails to load
   const [imageFailed, setImageFailed] = useState(false);
   const imageSrc = product.imageUrl && !imageFailed ? product.imageUrl : placeholderImage;
   const outOfStock = product.quantityInStock === 0;
