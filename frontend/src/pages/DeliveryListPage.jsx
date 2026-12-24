@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { getDeliveries, updateOrderStatus } from '../api/deliveries';
 import { formatPrice } from '../utils/formatPrice';
-import { isDeliveryCompleted, nextOrderStatus, orderStatusLabel } from '../utils/deliveryStatus';
+import { isDeliveryCompleted, isDeliveryPending, nextOrderStatus, orderStatusLabel } from '../utils/deliveryStatus';
 
 const FILTERS = [
   { value: 'all', label: 'All' },
@@ -11,7 +11,7 @@ const FILTERS = [
 ];
 
 function matchesFilter(delivery, filter) {
-  if (filter === 'pending') return !isDeliveryCompleted(delivery.status);
+  if (filter === 'pending') return isDeliveryPending(delivery.status);
   if (filter === 'completed') return isDeliveryCompleted(delivery.status);
   return true;
 }
@@ -146,7 +146,7 @@ export default function DeliveryListPage() {
   }
 
   const visibleDeliveries = deliveries.filter((delivery) => matchesFilter(delivery, filter));
-  const pendingCount = deliveries.filter((delivery) => !isDeliveryCompleted(delivery.status)).length;
+  const pendingCount = deliveries.filter((delivery) => isDeliveryPending(delivery.status)).length;
 
   return (
     <section className="deliveries">

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
   ORDER_STATUSES,
   isDeliveryCompleted,
+  isDeliveryPending,
   isOrderStatus,
   nextOrderStatus,
   orderStatusLabel,
@@ -17,6 +18,7 @@ describe('ORDER_STATUSES', () => {
 describe('isOrderStatus', () => {
   test('accepts every known status', () => {
     ORDER_STATUSES.forEach((status) => expect(isOrderStatus(status)).toBe(true));
+    expect(isOrderStatus('cancelled')).toBe(true);
   });
 
   test('rejects unknown values', () => {
@@ -31,10 +33,11 @@ describe('orderStatusLabel', () => {
     expect(orderStatusLabel('processing')).toBe('Processing');
     expect(orderStatusLabel('in-transit')).toBe('In transit');
     expect(orderStatusLabel('delivered')).toBe('Delivered');
+    expect(orderStatusLabel('cancelled')).toBe('Cancelled');
   });
 
   test('shows an unknown status as it is', () => {
-    expect(orderStatusLabel('cancelled')).toBe('cancelled');
+    expect(orderStatusLabel('lost')).toBe('lost');
   });
 });
 
@@ -43,6 +46,18 @@ describe('isDeliveryCompleted', () => {
     expect(isDeliveryCompleted('delivered')).toBe(true);
     expect(isDeliveryCompleted('in-transit')).toBe(false);
     expect(isDeliveryCompleted('processing')).toBe(false);
+  });
+});
+
+describe('isDeliveryPending', () => {
+  test('is true while the order still has to be delivered', () => {
+    expect(isDeliveryPending('processing')).toBe(true);
+    expect(isDeliveryPending('in-transit')).toBe(true);
+  });
+
+  test('is false for delivered and cancelled orders', () => {
+    expect(isDeliveryPending('delivered')).toBe(false);
+    expect(isDeliveryPending('cancelled')).toBe(false);
   });
 });
 
@@ -57,6 +72,10 @@ describe('nextOrderStatus', () => {
 
   test('returns null for a delivered order', () => {
     expect(nextOrderStatus('delivered')).toBeNull();
+  });
+
+  test('returns null for a cancelled order', () => {
+    expect(nextOrderStatus('cancelled')).toBeNull();
   });
 
   test('returns null for an unknown status', () => {

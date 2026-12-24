@@ -68,6 +68,13 @@ describe('getDeliveries', () => {
     await expect(getDeliveries()).rejects.toThrow('invalid delivery list');
   });
 
+  test('accepts a list that contains a cancelled order', async () => {
+    const cancelled = { ...delivery, deliveryId: 'D-2', orderId: 'order-2', status: 'cancelled' };
+    mockFetch({ deliveries: [delivery, cancelled] });
+
+    await expect(getDeliveries()).resolves.toEqual([delivery, cancelled]);
+  });
+
   test('rejects a delivery with an unknown status', async () => {
     mockFetch({ deliveries: [{ ...delivery, status: 'shipped' }] });
 

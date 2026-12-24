@@ -1217,6 +1217,11 @@ main.container {
   color: #1b6b3a;
 }
 
+.delivery-status-cancelled {
+  background-color: #f1f3f6;
+  color: var(--color-muted);
+}
+
 .delivery-action {
   padding: 6px 12px;
   font-size: 0.85rem;
