@@ -23,7 +23,7 @@ export default function ProductDetailPage() {
   const { addItem, getQuantity } = useCart();
   const [state, setState] = useState({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  // Seed images come from an external service, so fall back if one fails to load
+  // Staff can enter any image address, so fall back if one fails to load
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {

@@ -1,3 +1,6 @@
+const fs = require('fs');
+const path = require('path');
+
 const mongoose = require('mongoose');
 const Category = require('../../../src/models/Category');
 const Product = require('../../../src/models/Product');
@@ -35,10 +38,16 @@ describe('seed catalog', () => {
         ).toBe(true);
     });
 
-    test('provides an HTTPS image URL for every product', () => {
+    test('gives every product its own picture that exists in the frontend', () => {
+        const publicFolder = path.join(__dirname, '../../../../frontend/public');
+
         for (const product of products) {
-            expect(product.imageUrl).toMatch(/^https:\/\//);
+            expect(product.imageUrl).toMatch(/^\/images\/products\/[a-z0-9-]+\.svg$/);
+            expect(fs.existsSync(path.join(publicFolder, product.imageUrl))).toBe(true);
         }
+
+        const imageUrls = products.map((product) => product.imageUrl);
+        expect(new Set(imageUrls).size).toBe(products.length);
     });
 
     test('keeps every product cost at or below its selling price', () => {

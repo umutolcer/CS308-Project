@@ -207,6 +207,8 @@ POST /api/orders          (customers only)
 
 ## Staff accounts for the demo
 
+`npm run seed` writes the whole catalog again, so it also resets stocks and prices. To only give an existing database the product pictures, run `npm run seed:images` (in `backend/`): it replaces the old placeholder pictures and changes nothing else.
+
 Customers register on the site, but staff accounts cannot. `npm run seed:staff` (in `backend/`) creates a product manager, a sales manager and a support agent that do not exist yet (`product.manager@store.test`, `sales.manager@store.test`, `support.agent@store.test`). Existing accounts are never changed, so it is safe to run twice.
 
 The random passwords are written to `backend/staff-credentials.local.txt`, which Git ignores, and are never printed or committed. Share them with the team in private, not in the repository.
