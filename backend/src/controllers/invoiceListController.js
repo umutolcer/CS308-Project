@@ -12,6 +12,18 @@ function parseDay(value) {
   return day;
 }
 
+// Older orders have no name snapshot. Fetch just those owners in one query.
+async function loadMissingNames(orders) {
+  const ids = new Set();
+  for (const order of orders) {
+    if (!order.customerName?.trim() && order.user) ids.add(String(order.user));
+  }
+  if (!ids.size) return new Map();
+
+  const customers = await User.find({ _id: { $in: [...ids] } }).select('name').lean();
+  return new Map(customers.map(customer => [String(customer._id), customer.name?.trim()]));
+}
+
 // GET /api/invoices?from=YYYY-MM-DD&to=YYYY-MM-DD
 async function listInvoices(req, res) {
   const id = req.user.id;
@@ -39,16 +51,17 @@ async function listInvoices(req, res) {
   const endExclusive = new Date(to);
   endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
   const orders = await Order.find({ createdAt: { $gte: from, $lt: endExclusive } })
-    .select('_id createdAt customerName totalPrice status')
+    .select('_id createdAt user customerName totalPrice status')
     .sort({ createdAt: -1, _id: -1 })
     .lean();
+  const accountNames = await loadMissingNames(orders);
 
   // Use the existing authenticated PDF endpoint only when a manager opens an invoice.
   const invoices = orders.map(order => ({
     orderId: order._id,
     invoiceNumber: `INV-${String(order._id).toUpperCase()}`,
     createdAt: order.createdAt,
-    customerName: order.customerName || null,
+    customerName: order.customerName?.trim() || accountNames.get(String(order.user)) || 'Customer account unavailable',
     totalPrice: order.totalPrice,
     status: order.status,
     pdfUrl: `/api/orders/${order._id}/invoice`,
