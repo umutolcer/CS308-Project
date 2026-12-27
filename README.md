@@ -137,7 +137,10 @@ POST /api/auth/register
 POST /api/auth/login
 { "email": "ada@example.com", "password": "at-least-8-chars" }
 -> 200 { "token": "...", "user": { ... } }   401 wrong email or password (same message for both)
+                                              429 too many wrong passwords
 ```
+
+After 10 wrong passwords for one account from the same address, login answers 429 for up to 15 minutes. Successful logins do not count.
 
 Passwords can be at most 72 bytes. The role is never read from the request; new accounts are customers.
 
