@@ -11,6 +11,17 @@ describe('app', () => {
     expect(res.body).toEqual({ status: 'ok' });
   });
 
+  test('answers carry the security headers and do not name the framework', async () => {
+    // Act
+    const res = await request(app).get('/api/health');
+
+    // Assert
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(res.headers['content-security-policy']).toContain("default-src 'self'");
+    expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+
   test('unknown route returns 404 json', async () => {
     // Act
     const res = await request(app).get('/api/does-not-exist');
