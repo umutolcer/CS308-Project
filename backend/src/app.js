@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 
+const { getAllowedOrigins } = require('./config/corsOptions');
 const productRoutes = require('./routes/productRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const notFound = require('./middleware/notFound');
@@ -15,7 +16,7 @@ const { productCommentRouter, commentRouter } = require('./routes/commentRoutes'
 
 const app = express();
 
-app.use(cors());
+app.use(cors({ origin: getAllowedOrigins() }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
