@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { apiGet, apiGetBlob } from '../../src/api/client';
-import { getInvoicePdf, getMyOrders } from '../../src/api/orders';
+import { apiGet, apiGetBlob, apiPatch } from '../../src/api/client';
+import { cancelOrder, getInvoicePdf, getMyOrders } from '../../src/api/orders';
 
 vi.mock('../../src/api/client', () => ({
   apiGet: vi.fn(),
   apiGetBlob: vi.fn(),
+  apiPatch: vi.fn(),
   apiPost: vi.fn(),
 }));
 
@@ -82,5 +83,22 @@ describe('orders API', () => {
     apiGetBlob.mockRejectedValue(error);
 
     await expect(getInvoicePdf('o1')).rejects.toBe(error);
+  });
+
+  test('cancelOrder sends a PATCH for the given order and returns the cancelled order', async () => {
+    const order = { _id: 'o1', status: 'cancelled' };
+    apiPatch.mockResolvedValue({ order });
+
+    const result = await cancelOrder('o1');
+
+    expect(apiPatch).toHaveBeenCalledWith('/orders/o1/cancel', {});
+    expect(result).toEqual(order);
+  });
+
+  test('cancelOrder passes API errors through unchanged', async () => {
+    const error = Object.assign(new Error('Only processing orders can be cancelled'), { status: 409 });
+    apiPatch.mockRejectedValue(error);
+
+    await expect(cancelOrder('o1')).rejects.toBe(error);
   });
 });

@@ -1,4 +1,4 @@
-import { apiGet, apiGetBlob, apiPost } from './client';
+import { apiGet, apiGetBlob, apiPatch, apiPost } from './client';
 
 // POST /api/orders answers { order: { ... } }; the backend charges the mock bank
 export async function placeOrder({ items, deliveryAddress, card }) {
@@ -17,6 +17,13 @@ export async function getMyOrders() {
     throw new Error('The server returned an invalid order list');
   }
   return data.orders;
+}
+
+// PATCH /api/orders/:id/cancel answers { order: { ... } }. The backend only cancels the
+// customer's own order while it is processing (409 otherwise) and puts the stock back.
+export async function cancelOrder(orderId) {
+  const { order } = await apiPatch(`/orders/${encodeURIComponent(orderId)}/cancel`, {});
+  return order;
 }
 
 // GET /api/orders/:id/invoice answers with the invoice as a PDF file.
