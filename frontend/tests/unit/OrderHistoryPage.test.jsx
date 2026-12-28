@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { getMyOrders } from '../../src/api/orders';
+import { cancelOrder, getMyOrders } from '../../src/api/orders';
 import OrderHistoryPage from '../../src/pages/OrderHistoryPage';
 
 const { authState } = vi.hoisted(() => ({ authState: { value: null } }));
@@ -13,6 +13,7 @@ vi.mock('../../src/auth/authContext', () => ({
 }));
 
 vi.mock('../../src/api/orders', () => ({
+  cancelOrder: vi.fn(),
   getMyOrders: vi.fn(),
 }));
 
@@ -107,6 +108,7 @@ describe('OrderHistoryPage', () => {
     ['processing', 'Processing'],
     ['in-transit', 'In transit'],
     ['delivered', 'Delivered'],
+    ['cancelled', 'Cancelled'],
   ])('shows the %s status as "%s"', async (status, label) => {
     getMyOrders.mockResolvedValue([makeOrder({ status })]);
 
@@ -169,5 +171,45 @@ describe('OrderHistoryPage', () => {
     renderPage();
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Your session has expired. Please log in again.');
+  });
+
+  test('shows the order as cancelled after it is cancelled, and leaves the others alone', async () => {
+    // Arrange
+    getMyOrders.mockResolvedValue([
+      makeOrder({ _id: 'aaaaaaaa00000002' }),
+      makeOrder({ _id: 'aaaaaaaa00000001' }),
+    ]);
+    cancelOrder.mockResolvedValue({ status: 'cancelled' });
+    const user = userEvent.setup();
+    renderPage();
+
+    // Act
+    await user.click((await screen.findAllByRole('button', { name: 'Cancel order' }))[0]);
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel order' }));
+
+    // Assert
+    expect(await screen.findByText('Cancelled')).toHaveClass('order-status-cancelled');
+    expect(cancelOrder).toHaveBeenCalledWith('aaaaaaaa00000002');
+    expect(screen.getByText('Processing')).toBeInTheDocument();
+    expect(getMyOrders).toHaveBeenCalledTimes(1);
+  });
+
+  test('loads the new status when the order was shipped in the meantime', async () => {
+    // Arrange: the page shows processing, but the server already has in-transit
+    getMyOrders
+      .mockResolvedValueOnce([makeOrder()])
+      .mockResolvedValueOnce([makeOrder({ status: 'in-transit' })]);
+    cancelOrder.mockRejectedValue(Object.assign(new Error('Conflict'), { status: 409 }));
+    const user = userEvent.setup();
+    renderPage();
+
+    // Act
+    await user.click(await screen.findByRole('button', { name: 'Cancel order' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, cancel order' }));
+
+    // Assert
+    expect(await screen.findByText('In transit')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('This order can no longer be cancelled.');
+    expect(screen.queryByRole('button', { name: 'Cancel order' })).not.toBeInTheDocument();
   });
 });
