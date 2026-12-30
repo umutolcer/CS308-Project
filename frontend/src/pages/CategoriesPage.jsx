@@ -114,8 +114,8 @@ export default function CategoriesPage() {
 
       {status === 'ready' && (
         <form className="category-form" onSubmit={handleAdd} noValidate>
-          <div className="form-field">
-            <label htmlFor="new-category-name">New category name</label>
+          <label htmlFor="new-category-name">New category name</label>
+          <div className="category-form-row">
             <input
               id="new-category-name"
               type="text"
@@ -123,13 +123,13 @@ export default function CategoriesPage() {
               onChange={(event) => setNewName(event.target.value)}
               aria-invalid={Boolean(formError)}
             />
-            <p className="field-error" role={formError ? 'alert' : undefined}>
-              {formError}
-            </p>
+            <button type="submit" className="button" disabled={adding}>
+              {adding ? 'Adding…' : 'Add category'}
+            </button>
           </div>
-          <button type="submit" className="button" disabled={adding}>
-            {adding ? 'Adding…' : 'Add category'}
-          </button>
+          <p className="field-error" role={formError ? 'alert' : undefined}>
+            {formError}
+          </p>
         </form>
       )}
 

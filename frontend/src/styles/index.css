@@ -1283,15 +1283,24 @@ main.container {
 
 /* Category page */
 .category-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: flex-start;
   margin-bottom: 1rem;
 }
-.category-form .form-field {
-  flex: 1 1 16rem;
-  margin: 0;
+.category-form label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+.category-form-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+.category-form-row input {
+  flex: 1;
+  min-width: 0;
+}
+.category-form-row button {
+  flex: none;
 }
 .category-actions {
   display: flex;
