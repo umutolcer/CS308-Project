@@ -18,7 +18,10 @@
     "node": ">=20"
   },
   "jest": {
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "setupFiles": [
+      "./tests/setup.js"
+    ]
   },
   "dependencies": {
     "@pdf-lib/fontkit": "1.1.1",

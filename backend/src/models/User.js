@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const encryptedFields = require('./plugins/encryptedFields');
 
 // Allowed roles for the store. New accounts are always created as customers;
 // the other roles are assigned manually for staff accounts.
@@ -28,6 +29,7 @@ const userSchema = new mongoose.Schema({
         match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Email is not valid'],
     },
 
+    // Encrypted in the database, see the plugin below
     homeAddress: {
         type: String,
         required: [true, 'Home address is required'],
@@ -58,6 +60,8 @@ userSchema.set('toJSON', {
         return ret;
     },
 });
+
+userSchema.plugin(encryptedFields, { fields: ['homeAddress'] });
 
 const User = mongoose.model('User', userSchema);
 
