@@ -9,6 +9,7 @@ export const ADMIN_ROLES = ['product_manager', 'sales_manager'];
 export const ADMIN_PAGES = [
   { path: 'deliveries', label: 'Deliveries', roles: ['product_manager'] },
   { path: 'comments', label: 'Comments', roles: ['product_manager'] },
+  { path: 'products', label: 'Products', roles: ['product_manager'] },
 ];
 
 export function isAdminRole(role) {

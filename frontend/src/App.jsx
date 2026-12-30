@@ -17,6 +17,7 @@ import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import OrderHistoryPage from './pages/OrderHistoryPage';
 import DeliveryListPage from './pages/DeliveryListPage';
 import CommentApprovalPage from './pages/CommentApprovalPage';
+import ProductManagementPage from './pages/ProductManagementPage';
 import AdminLayout from './admin/AdminLayout';
 import AdminHome from './admin/AdminHome';
 import AdminPage from './admin/AdminPage';
@@ -53,6 +54,14 @@ export default function App() {
               element={
                 <AdminPage path="comments">
                   <CommentApprovalPage />
+                </AdminPage>
+              }
+            />
+            <Route
+              path="products"
+              element={
+                <AdminPage path="products">
+                  <ProductManagementPage />
                 </AdminPage>
               }
             />

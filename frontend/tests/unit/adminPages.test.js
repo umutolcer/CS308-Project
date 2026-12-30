@@ -11,13 +11,14 @@ describe('adminPages', () => {
     expect(isAdminRole(role)).toBe(false);
   });
 
-  test('a product manager gets the delivery list and the comment approval page, in order', () => {
-    expect(adminPagesFor('product_manager').map((page) => page.path)).toEqual(['deliveries', 'comments']);
+  test('a product manager gets the delivery list, the comment approval page and the products page, in order', () => {
+    expect(adminPagesFor('product_manager').map((page) => page.path)).toEqual(['deliveries', 'comments', 'products']);
   });
 
   test('a sales manager does not get the product manager pages', () => {
     expect(adminPagesFor('sales_manager').map((page) => page.path)).not.toContain('deliveries');
     expect(adminPagesFor('sales_manager').map((page) => page.path)).not.toContain('comments');
+    expect(adminPagesFor('sales_manager').map((page) => page.path)).not.toContain('products');
   });
 
   test('a customer gets no pages', () => {
