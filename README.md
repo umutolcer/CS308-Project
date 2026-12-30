@@ -101,6 +101,14 @@ npm run test:frontend   # Vitest
 
 Tests do not need a database or a `.env` file; the database and network are mocked.
 
+## Encrypted addresses
+
+Home and delivery addresses are encrypted in the database (AES-256-GCM). The code sees the plain address; the models do the rest (`backend/src/models/plugins/encryptedFields.js`).
+
+- Add `DATA_ENCRYPTION_KEY` to `backend/.env`. The database is shared, so everyone uses the same key: ask the team for it. The backend does not start without it or with a different key.
+- Reading with `.lean()` works. `aggregate()` and `Model.collection` give the encrypted text.
+- `npm run encrypt:addresses` in `backend/` counts the addresses that are still plain; `-- --apply` encrypts them.
+
 ## Continuous Integration
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and push to `dev` and `main`. It installs dependencies, runs the tests and builds each app, with backend and frontend reported as separate checks.

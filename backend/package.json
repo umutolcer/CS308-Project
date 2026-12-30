@@ -11,6 +11,7 @@
     "seed": "node scripts/seed.js",
     "seed:staff": "node scripts/seedStaff.js",
     "seed:demo": "node scripts/seedDemo.js",
+    "encrypt:addresses": "node scripts/encryptAddresses.js",
     "test:unit": "jest tests/unit",
     "test:integration": "jest tests/integration"
   },
