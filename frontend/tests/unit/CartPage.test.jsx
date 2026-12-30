@@ -133,4 +133,22 @@ describe('CartPage', () => {
 
         expect(removeItem).toHaveBeenCalledWith('p1');
     });
+
+    test('links to the checkout page', () => {
+        setCart([sony, bose]);
+        renderPage();
+
+        expect(screen.getByRole('link', { name: 'Proceed to checkout' })).toHaveAttribute(
+            'href',
+            '/checkout',
+        );
+    });
+
+    test('while the saved cart is loading, the empty message is not shown', () => {
+        cartState.value = { items: [], total: 0, loading: true, updateQuantity, removeItem };
+        renderPage();
+
+        expect(screen.getByRole('status')).toHaveTextContent('Loading your cart');
+        expect(screen.queryByText('Your cart is empty.')).not.toBeInTheDocument();
+    });
 });

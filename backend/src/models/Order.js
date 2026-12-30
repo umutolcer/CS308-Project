@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { MAX_DELIVERY_ADDRESS_LENGTH } = require('../utils/orderLimits');
 
 // Allowed order statuses. New orders start as "processing"; the product manager
 // moves them to "in-transit" and "delivered" later.
@@ -48,6 +49,13 @@ const orderSchema = new mongoose.Schema(
             required: [true, 'User is required'],
         },
 
+        // Keep the name used at checkout for the invoice. Optional for orders
+        // created before invoices were added; those use the account name.
+        customerName: {
+            type: String,
+            trim: true,
+        },
+
         items: {
             type: [orderItemSchema],
             validate: {
@@ -66,6 +74,10 @@ const orderSchema = new mongoose.Schema(
             type: String,
             required: [true, 'Delivery address is required'],
             trim: true,
+            maxlength: [
+                MAX_DELIVERY_ADDRESS_LENGTH,
+                `Delivery address must be at most ${MAX_DELIVERY_ADDRESS_LENGTH} characters`,
+            ],
         },
 
         status: {

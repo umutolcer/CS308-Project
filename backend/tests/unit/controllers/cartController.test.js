@@ -8,7 +8,7 @@ const { getCart, updateCart, mergeCart } = require('../../../src/controllers/car
 const USER = '671a00000000000000000001';
 const OTHER = '671a00000000000000000002';
 const ITEMS = [{ productId: '672b00000000000000000001', quantity: 1 }];
-const CART = { items: [], itemCount: 0, total: 0 };
+const CART = { items: [], itemCount: 0, total: 0, adjustments: [] };
 const response = () => ({ status: jest.fn().mockReturnThis(), json: jest.fn().mockReturnThis() });
 
 beforeEach(() => {

@@ -3,12 +3,14 @@ const jwt = require('jsonwebtoken');
 
 // The database layer and the order service are mocked, so these tests never connect to MongoDB
 jest.mock('../../src/models/User');
+jest.mock('../../src/services/invoiceEmail', () => ({ sendInvoiceEmail: jest.fn() }));
 jest.mock('../../src/services/orderService', () => {
   const actual = jest.requireActual('../../src/services/orderService');
   return { ...actual, createOrder: jest.fn() };
 });
 const User = require('../../src/models/User');
 const { createOrder, OrderError } = require('../../src/services/orderService');
+const { sendInvoiceEmail } = require('../../src/services/invoiceEmail');
 const app = require('../../src/app');
 
 const SECRET = 'test-secret';
@@ -28,7 +30,9 @@ const post = (body, token = tokenFor()) => {
 };
 
 describe('POST /api/orders', () => {
-  const storedUser = { _id: USER_ID, homeAddress: 'Tuzla, Istanbul' };
+  const storedUser = {
+    _id: USER_ID, name: 'Owner', email: 'owner@example.com', homeAddress: 'Tuzla, Istanbul',
+  };
 
   beforeAll(() => {
     process.env.JWT_SECRET = SECRET;
@@ -38,6 +42,30 @@ describe('POST /api/orders', () => {
     jest.resetAllMocks();
     User.findById.mockResolvedValue(storedUser);
     createOrder.mockResolvedValue({ _id: 'order1', status: 'processing', totalPrice: 44999 });
+    sendInvoiceEmail.mockResolvedValue({ messageId: 'test-message' });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test('emails the saved order to the account rather than a request-supplied recipient', async () => {
+    const res = await post({ ...validBody(), email: 'other@example.com' });
+    expect(res.status).toBe(201);
+    expect(sendInvoiceEmail).toHaveBeenCalledTimes(1);
+    expect(sendInvoiceEmail).toHaveBeenCalledWith(res.body.order, storedUser);
+  });
+
+  test('keeps the successful order response when sending the invoice fails', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    sendInvoiceEmail.mockRejectedValue(new Error('SMTP failed: secret-password'));
+    const res = await post(validBody());
+    expect(res.status).toBe(201);
+    expect(res.body.order._id).toBe('order1');
+    expect(createOrder).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith('Invoice email failed for order order1; the order remains saved.');
+    expect(JSON.stringify(log.mock.calls)).not.toContain('secret-password');
+    expect(JSON.stringify(res.body)).not.toContain('SMTP');
   });
 
   test('places an order for a logged-in customer and returns 201', async () => {
@@ -72,6 +100,7 @@ describe('POST /api/orders', () => {
     // Assert
     expect(res.status).toBe(401);
     expect(createOrder).not.toHaveBeenCalled();
+    expect(sendInvoiceEmail).not.toHaveBeenCalled();
   });
 
   test('returns 401 for an invalid token', async () => {
@@ -91,6 +120,7 @@ describe('POST /api/orders', () => {
       // Assert
       expect(res.status).toBe(403);
       expect(createOrder).not.toHaveBeenCalled();
+      expect(sendInvoiceEmail).not.toHaveBeenCalled();
     }
   );
 
@@ -104,6 +134,7 @@ describe('POST /api/orders', () => {
     // Assert
     expect(res.status).toBe(401);
     expect(createOrder).not.toHaveBeenCalled();
+    expect(sendInvoiceEmail).not.toHaveBeenCalled();
   });
 
   test.each([
@@ -121,6 +152,7 @@ describe('POST /api/orders', () => {
     // Assert
     expect(res.status).toBe(status);
     expect(res.body).toEqual({ error: message });
+    expect(sendInvoiceEmail).not.toHaveBeenCalled();
   });
 
   test('returns 500 without details for an unexpected error', async () => {
@@ -134,6 +166,7 @@ describe('POST /api/orders', () => {
     // Assert
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ error: 'Internal server error' });
+    expect(sendInvoiceEmail).not.toHaveBeenCalled();
   });
 
   test('works with an empty body by letting the service reject it', async () => {

@@ -4,6 +4,7 @@ const Order = require('../models/Order');
 const mockBank = require('./mockBank');
 const stockService = require('./stockService');
 const { validateCard } = require('../utils/validateCard');
+const { MAX_DELIVERY_ADDRESS_LENGTH } = require('../utils/orderLimits');
 
 const MAX_LINES_PER_ORDER = 50;
 
@@ -30,7 +31,9 @@ function normalizeItems(items) {
 
   const quantities = new Map();
   for (const item of items) {
-    if (!item || !mongoose.isValidObjectId(item.productId)) {
+    // isValidObjectId would also accept a number such as 5, which then fails in the
+    // database query with a 500, so the id must be an ObjectId or a 24 character hex text
+    if (!item || !mongoose.isObjectIdOrHexString(item.productId)) {
       throw new OrderError('Every item needs a valid product id', 400);
     }
     if (!Number.isInteger(item.quantity) || item.quantity < 1) {
@@ -69,6 +72,11 @@ async function createOrder(
   const address = (deliveryAddress ?? user.homeAddress ?? '').trim();
   if (!address) {
     throw new OrderError('Delivery address is required', 400);
+  }
+  // Reject an oversized address before reserving stock or charging the card.
+  // This also applies when checkout falls back to the account's home address.
+  if (address.length > MAX_DELIVERY_ADDRESS_LENGTH) {
+    throw new OrderError(`Delivery address must be at most ${MAX_DELIVERY_ADDRESS_LENGTH} characters`, 400);
   }
 
   const cardError = validateCard(card, now);
@@ -114,6 +122,7 @@ async function createOrder(
     // the CVV are not passed on past this point
     return await OrderModel.create({
       user: user._id,
+      customerName: user.name,
       items: lines,
       totalPrice,
       deliveryAddress: address,

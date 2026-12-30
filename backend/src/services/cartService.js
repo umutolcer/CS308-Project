@@ -31,17 +31,39 @@ function normalizeItems(items) {
 // Build a safe response using current DB values. Browser prices/stock are ignored.
 // Stock is checked here, but reserving/decreasing stock belongs to checkout.
 async function buildCart(quantities) {
-  if (!quantities.size) return { items: [], itemCount: 0, total: 0 };
+  if (!quantities.size) return { items: [], itemCount: 0, total: 0, adjustments: [] };
   const products = await Product.find({ _id: { $in: [...quantities.keys()] } })
     .select('_id name price imageUrl quantityInStock');
   const byId = new Map(products.map((product) => [String(product._id), product]));
   const items = [];
+  // Request-local notices: a version retry starts a fresh report.
+  const adjustments = [];
 
   for (const [id, requested] of quantities) {
     const product = byId.get(id);
     // Stale guest carts can reference deleted products or products now sold out.
-    if (!product || product.quantityInStock <= 0) continue;
+    if (!product || product.quantityInStock <= 0) {
+      adjustments.push({
+        productId: id,
+        name: product?.name ?? null,
+        type: 'removed',
+        reason: product ? 'out_of_stock' : 'product_not_found',
+        requestedQuantity: requested,
+        quantity: 0,
+      });
+      continue;
+    }
     const quantity = Math.min(requested, product.quantityInStock);
+    if (quantity < requested) {
+      adjustments.push({
+        productId: id,
+        name: product.name,
+        type: 'reduced',
+        reason: 'stock_limit',
+        requestedQuantity: requested,
+        quantity,
+      });
+    }
     items.push({
       productId: id,
       name: product.name,
@@ -56,6 +78,7 @@ async function buildCart(quantities) {
     items,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     total: Math.round(items.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100) / 100,
+    adjustments,
   };
 }
 

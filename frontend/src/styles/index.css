@@ -34,7 +34,7 @@ a {
   padding: 0 16px;
 }
 
-/* Column layout so the footer stays at the bottom on short pages */
+/* Column layout */
 .layout {
   display: flex;
   flex-direction: column;
@@ -249,6 +249,14 @@ main.container {
   }
 }
 
+/* Shown under the navbar after the server rejected the login token */
+.session-notice {
+  padding: 10px 16px;
+  background-color: #fff4e5;
+  color: #8a4b00;
+  text-align: center;
+}
+
 /* Home page */
 .page-header h1 {
   margin: 0 0 4px;
@@ -448,7 +456,7 @@ main.container {
   color: var(--color-primary);
 }
 
-/* Errors: small and red; the space is always reserved so nothing jumps */
+/* Errors */
 .field-error,
 .form-error {
   min-height: 18px;
@@ -458,7 +466,22 @@ main.container {
   color: #b42318;
 }
 
-/* Submit button: pill like the active category filter */
+.auth-notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #ecfdf3;
+  color: #067647;
+  font-size: 0.9rem;
+}
+
+.auth-switch {
+  margin: 20px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+/* Submit button */
 .auth-form button[type='submit'] {
   margin-top: 8px;
   padding: 12px 16px;
@@ -478,7 +501,6 @@ main.container {
   filter: brightness(1.1);
 }
 
-/* Pressed: goes back down so the click feels physical */
 .auth-form button[type='submit']:active:not(:disabled) {
   transform: translateY(0);
   box-shadow: none;
@@ -549,6 +571,10 @@ main.container {
   font-weight: 600;
 }
 
+.stock-status-low {
+  color: #b54708;
+}
+
 .badge-out {
   background-color: #fef3f2;
   color: #b42318;
@@ -595,7 +621,6 @@ main.container {
   display: inline-block;
   color: #ffffff;
 }
-
 
 /* Cart */
 .cart-list {
@@ -744,4 +769,514 @@ main.container {
   font-weight: 600;
   line-height: 20px;
   text-align: center;
+}
+
+/* Ratings */
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--color-muted);
+}
+
+.rating-summary-empty {
+  font-size: 0.9rem;
+}
+
+.stars {
+  color: #f5a524;
+  letter-spacing: 2px;
+}
+
+
+.reviews {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.reviews h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.star-rating {
+  display: flex;
+  gap: 4px;
+}
+
+.star-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-border);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star-button-active {
+  color: #f5a524;
+}
+
+.star-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rating-note {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.reviews-block {
+  margin-bottom: 24px;
+}
+
+.reviews-block h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.comment-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding: 12px 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* Product detail actions */
+.product-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.product-detail-actions .button:disabled {
+  background-color: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.product-detail-in-cart {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+/* Checkout */
+.cart-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-card {
+  padding: 24px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.comment-date {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.comment-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.checkout-card h2 {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.checkout-card h2:not(:first-child) {
+  margin-top: 16px;
+}
+
+.checkout-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.checkout-summary-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.checkout-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+.checkout-total {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  font-size: 1.125rem;
+}
+
+@media (max-width: 720px) {
+  .checkout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Order confirmation */
+.confirmation {
+  max-width: 520px;
+  margin: 24px auto;
+  padding: 32px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.confirmation h1 {
+  margin: 0 0 8px;
+}
+
+.confirmation p {
+  margin: 0 0 12px;
+  color: var(--color-muted);
+}
+
+.confirmation .button {
+  display: inline-block;
+  margin-top: 8px;
+}
+
+/* Invoice shown under the order confirmation */
+.invoice {
+  max-width: 900px;
+  margin: 24px auto;
+}
+
+.invoice h2 {
+  margin: 0;
+}
+
+.invoice-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.invoice-frame {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  min-height: 420px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+/* Orders */
+.order-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-card {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.order-card-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.order-card-date {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.order-status-processing {
+  background-color: #fffaeb;
+  color: #b54708;
+}
+
+.order-status-in-transit {
+  background-color: #eff8ff;
+  color: #175cd3;
+}
+
+.order-status-delivered {
+  background-color: #ecfdf3;
+  color: #067647;
+}
+
+.order-items {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-border);
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.order-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0;
+}
+
+.order-details dt {
+  color: var(--color-muted);
+}
+
+.order-details dd {
+  margin: 0;
+}
+
+.order-total {
+  font-weight: 700;
+}
+
+.comment-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.comment-form textarea {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: vertical;
+}
+
+.comment-form textarea:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.comment-form textarea[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.comment-form .button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.comment-notice {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #ecfdf3;
+  color: #067647;
+  font-size: 0.9rem;
+}
+
+/* Delivery list (product manager) */
+.delivery-summary {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+/* The table scrolls sideways on small screens instead of squeezing the columns */
+.table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.delivery-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.delivery-table th,
+.delivery-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.delivery-table th {
+  color: var(--color-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.delivery-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* The ids are long; wrapping them keeps the action button on the screen */
+.delivery-id {
+  min-width: 100px;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+
+.delivery-product-name {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.delivery-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.delivery-status-processing {
+  background-color: #fff4e5;
+  color: #8a4b00;
+}
+
+.delivery-status-in-transit {
+  background-color: #e8efff;
+  color: #1a47b8;
+}
+
+.delivery-status-delivered {
+  background-color: #e7f6ec;
+  color: #1b6b3a;
+}
+
+.delivery-action {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.delivery-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.delivery-error {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+}
+
+/* Comment approval (product manager) */
+.comment-list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment-card {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.comment-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.comment-card-meta {
+  margin: 2px 0 10px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+/* Keep line breaks, and wrap long words instead of overflowing the card */
+.comment-card-text {
+  margin: 0 0 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.comment-card-actions .button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button-reject {
+  background-color: #b42318;
 }

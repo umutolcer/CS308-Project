@@ -10,7 +10,7 @@ const app = require('../../src/app');
 
 const SECRET = 'cart-route-test-secret';
 const USER = '671a00000000000000000001';
-const CART = { items: [], itemCount: 0, total: 0 };
+const CART = { items: [], itemCount: 0, total: 0, adjustments: [] };
 let previousSecret;
 const token = (options = {}, secret = SECRET) => jwt.sign({}, secret, {
   algorithm: 'HS256', subject: USER, expiresIn: '1h', ...options,
@@ -33,6 +33,27 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('/api/cart', () => {
+  test.each([['get', '/api/cart'], ['put', '/api/cart'], ['post', '/api/cart/merge']])(
+    '%s %s returns stock adjustments with HTTP 200', async (method, path) => {
+      const productId = '672b00000000000000000001';
+      const result = {
+        items: [{ productId, name: 'Headphones', price: 10.25, quantity: 1, quantityInStock: 1 }],
+        itemCount: 1,
+        total: 10.25,
+        adjustments: [{
+          productId, name: 'Headphones', type: 'reduced', reason: 'stock_limit',
+          requestedQuantity: 3, quantity: 1,
+        }],
+      };
+      service.getCart.mockResolvedValue(result);
+      service.writeCart.mockResolvedValue(result);
+      const res = await request(app)[method](path)
+        .set('Authorization', `Bearer ${token()}`).send({ items: [{ productId, quantity: 3 }] });
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual(result);
+    }
+  );
+
   test.each([['get', '/api/cart'], ['put', '/api/cart'], ['post', '/api/cart/merge']])(
     '%s %s requires a token', async (method, path) => {
       const res = await request(app)[method](path).send({ items: [] });

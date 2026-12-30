@@ -10,6 +10,7 @@ import { ApiError } from '../../src/api/client';
 vi.mock('../../src/api/products', () => ({
     getProductById: vi.fn(),
 }));
+vi.mock('../../src/components/ProductReviews', () => ({ default: () => null }));
 
 const product = {
     _id: 'abc',
@@ -76,6 +77,15 @@ describe('ProductDetailPage', () => {
 
         expect(await screen.findByText('12 in stock')).toBeInTheDocument();
         expect(screen.queryByText('Out of stock')).not.toBeInTheDocument();
+    });
+
+    test('warns that only one is left when the last unit is in stock', async () => {
+        getProductById.mockResolvedValue({ ...product, quantityInStock: 1 });
+        renderPage();
+
+        const label = await screen.findByText('Only 1 left in stock');
+        expect(label).toHaveClass('stock-status-low');
+        expect(screen.getByRole('button', { name: 'Add to cart' })).toBeEnabled();
     });
 
     test('shows the Out of stock label when the quantity is 0', async () => {

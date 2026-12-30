@@ -57,7 +57,16 @@ function CartRow({ item, onChangeQuantity, onRemove }) {
 }
 
 export default function CartPage() {
-    const { items, total, updateQuantity, removeItem } = useCart();
+    const { items, total, updateQuantity, removeItem, loading } = useCart();
+
+    if (loading && items.length === 0) {
+        return (
+            <div className="status-message" role="status">
+                <span className="spinner" aria-hidden="true" />
+                <p>Loading your cart...</p>
+            </div>
+        );
+    }
 
     if (items.length === 0) {
         return (
@@ -89,6 +98,12 @@ export default function CartPage() {
             <div className="cart-summary" role="group" aria-label="Order summary">
                 <span>Total</span>
                 <strong className="cart-total">{formatPrice(total)}</strong>
+            </div>
+
+            <div className="cart-actions">
+                <Link to="/checkout" className="button">
+                    Proceed to checkout
+                </Link>
             </div>
         </section>
     );

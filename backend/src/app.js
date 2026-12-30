@@ -7,7 +7,9 @@ const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const deliveryRoutes = require('./routes/deliveryRoutes');
 const cartRoutes = require('./routes/cartRoutes');
+const { productCommentRouter, commentRouter } = require('./routes/commentRoutes');
 
 const app = express();
 
@@ -19,10 +21,13 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/products/:id/comments', productCommentRouter);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/deliveries', deliveryRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/comments', commentRouter);
 
 // Must stay after all routes
 app.use(notFound);

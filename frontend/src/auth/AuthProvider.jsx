@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getCurrentUser, loginUser } from '../api/auth';
 import { AuthContext } from './authContext';
+import { onSessionExpired } from './sessionEvents';
 import { clearToken, getToken, setToken } from './tokenStorage';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   // Only "loading" while a stored token is being checked against /api/auth/me
   const [loading, setLoading] = useState(() => Boolean(getToken()));
+  // True after the server rejected the token, until the user logs in again
+  const [sessionExpired, setSessionExpired] = useState(false);
+
+  useEffect(() => onSessionExpired(() => {
+    clearToken();
+    setUser(null);
+    setSessionExpired(true);
+  }), []);
 
   useEffect(() => {
     if (!getToken()) return undefined;
@@ -33,16 +42,18 @@ export function AuthProvider({ children }) {
     const { token, user: loggedInUser } = await loginUser({ email, password });
     setToken(token);
     setUser(loggedInUser);
+    setSessionExpired(false);
   }, []);
 
   const logout = useCallback(() => {
     clearToken();
     setUser(null);
+    setSessionExpired(false);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, logout }),
-    [user, loading, login, logout],
+    () => ({ user, loading, sessionExpired, login, logout }),
+    [user, loading, sessionExpired, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

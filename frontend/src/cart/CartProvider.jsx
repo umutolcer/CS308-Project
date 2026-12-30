@@ -84,19 +84,20 @@ export function CartProvider({ children }) {
   const items = ready ? cart.items : [];
   const loading = Boolean(authLoading || busy);
 
+  // Returns (a promise of) true when the change was applied and, for a logged-in user, saved
   const changeCart = useCallback((action) => {
-    if (!ready || busy || needsReview || writing.current || (userId && error)) return;
+    if (!ready || busy || needsReview || writing.current || (userId && error)) return false;
     if (!userId) {
       if (hasPendingMerge()) {
         setError('Log in and review the pending merge before changing the guest cart.');
-        return;
+        return false;
       }
       // Use the latest state for each action, including batched guest updates.
       setCart((previous) => {
         const next = cartReducer(previous.items, action);
         return { owner: null, items: next, guestChanged: true };
       });
-      return;
+      return true;
     }
 
     const next = cartReducer(cart.items, action);
@@ -108,8 +109,10 @@ export function CartProvider({ children }) {
       try {
         const result = await saveUserCart(next);
         if (session.current === current) setCart({ owner: userId, items: result.items });
+        return true;
       } catch {
         if (session.current === current) setError('Could not save your cart. Reload the saved cart before trying again.');
+        return false;
       } finally {
         if (session.current === current) {
           writing.current = false;
