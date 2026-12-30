@@ -34,6 +34,13 @@ const userSchema = new mongoose.Schema({
         trim: true,
     },
 
+    // Optional for staff and for accounts made before the tax ID existed.
+    // The 10 or 11 digit format is checked at registration.
+    taxId: {
+        type: String,
+        trim: true,
+    },
+
     // Only the bcrypt hash is stored, never the plain password.
     passwordHash: {
         type: String,
