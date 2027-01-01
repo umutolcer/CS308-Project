@@ -15,6 +15,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import OrderConfirmationPage from './pages/OrderConfirmationPage';
 import OrderHistoryPage from './pages/OrderHistoryPage';
+import WishlistPage from './pages/WishlistPage';
 import DeliveryListPage from './pages/DeliveryListPage';
 import CommentApprovalPage from './pages/CommentApprovalPage';
 import RequireRole from './auth/RequireRole';
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="checkout" element={<ProtectedRoute> <CheckoutPage /> </ProtectedRoute>} />
           <Route path="order-confirmation" element={<ProtectedRoute> <OrderConfirmationPage /> </ProtectedRoute>} />
           <Route path="orders" element={<OrderHistoryPage />} />
+          <Route path="wishlist" element={<RequireRole roles={['customer']}><WishlistPage /></RequireRole>} />
           <Route
             path="manager/deliveries"
             element={

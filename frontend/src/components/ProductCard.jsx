@@ -6,6 +6,7 @@ import { useAuth } from '../auth/authContext';
 import { useCart } from '../cart/cartContext';
 import { formatPrice } from '../utils/formatPrice';
 import { canShop } from '../utils/roles';
+import WishlistButton from './WishlistButton';
 
 export default function ProductCard({ product }) {
   // Seed images come from an external service, so fall back if one fails to load
@@ -47,6 +48,7 @@ export default function ProductCard({ product }) {
             Add to cart
           </button>
           {quantityInCart > 0 && <span className="product-card-in-cart">{quantityInCart} in cart</span>}
+          <WishlistButton product={product} />
         </div>
       )}
     </article>
