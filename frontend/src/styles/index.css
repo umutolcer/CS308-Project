@@ -1064,6 +1064,28 @@ main.container {
   color: #067647;
 }
 
+.order-status-cancelled {
+  background-color: #fef3f2;
+  color: #b42318;
+}
+
+.order-cancel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.order-cancel p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.order-cancel-danger {
+  background-color: #b42318;
+}
+
 .order-items {
   margin: 0 0 12px;
   padding: 0;

@@ -3,13 +3,14 @@ import { Link } from 'react-router';
 
 import { getMyOrders } from '../api/orders';
 import { useAuth } from '../auth/authContext';
+import CancelOrder from '../components/CancelOrder';
 import { formatPrice } from '../utils/formatPrice';
 import { getStatusLabel } from '../utils/orderStatus';
 import { canShop } from '../utils/roles';
 
 const dateFormatter = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
-function OrderCard({ order }) {
+function OrderCard({ order, onCancelled, onOutdated }) {
   return (
     <li className="order-card">
       <div className="order-card-header">
@@ -46,6 +47,8 @@ function OrderCard({ order }) {
         <dt>Total</dt>
         <dd className="order-total">{formatPrice(order.totalPrice)}</dd>
       </dl>
+
+      <CancelOrder order={order} onCancelled={onCancelled} onOutdated={onOutdated} />
     </li>
   );
 }
@@ -79,6 +82,18 @@ function OrderList() {
 
   function handleRetry() {
     setStatus('loading');
+    setReloadCount((count) => count + 1);
+  }
+
+  // Only the status changes, so the list does not have to be loaded again
+  function handleCancelled(orderId) {
+    setOrders((current) =>
+      current.map((order) => (order._id === orderId ? { ...order, status: 'cancelled' } : order)),
+    );
+  }
+
+  // The list shows an old status: load it again, but keep it on the screen meanwhile
+  function handleOutdated() {
     setReloadCount((count) => count + 1);
   }
 
@@ -116,7 +131,12 @@ function OrderList() {
   return (
     <ul className="order-list">
       {orders.map((order) => (
-        <OrderCard key={order._id} order={order} />
+        <OrderCard
+          key={order._id}
+          order={order}
+          onCancelled={handleCancelled}
+          onOutdated={handleOutdated}
+        />
       ))}
     </ul>
   );
