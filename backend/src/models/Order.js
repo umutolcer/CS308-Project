@@ -1,4 +1,6 @@
 const mongoose = require('mongoose');
+const encryptedFields = require('./plugins/encryptedFields');
+const { decryptText } = require('../utils/fieldEncryption');
 const { MAX_DELIVERY_ADDRESS_LENGTH } = require('../utils/orderLimits');
 
 // Allowed order statuses. New orders start as "processing"; the product manager
@@ -71,14 +73,16 @@ const orderSchema = new mongoose.Schema(
             min: [0, 'Total price cannot be negative'],
         },
 
+        // Encrypted in the database, see the plugin below. Validators get the stored
+        // value, so the length of the address is checked after decrypting it.
         deliveryAddress: {
             type: String,
             required: [true, 'Delivery address is required'],
             trim: true,
-            maxlength: [
-                MAX_DELIVERY_ADDRESS_LENGTH,
-                `Delivery address must be at most ${MAX_DELIVERY_ADDRESS_LENGTH} characters`,
-            ],
+            validate: {
+                validator: (value) => decryptText(value).length <= MAX_DELIVERY_ADDRESS_LENGTH,
+                message: `Delivery address must be at most ${MAX_DELIVERY_ADDRESS_LENGTH} characters`,
+            },
         },
 
         status: {
@@ -106,6 +110,8 @@ const orderSchema = new mongoose.Schema(
     },
     { timestamps: true }
 );
+
+orderSchema.plugin(encryptedFields, { fields: ['deliveryAddress'] });
 
 const Order = mongoose.model('Order', orderSchema);
 
