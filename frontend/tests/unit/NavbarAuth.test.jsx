@@ -86,20 +86,18 @@ describe('Navbar authentication state', () => {
     expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
   });
 
-  test('product manager: shows the Deliveries and Comments links', () => {
-    authState.value = { user: { name: 'Pat', role: 'product_manager' }, loading: false, logout };
+  test.each(['product_manager', 'sales_manager'])('%s: shows a Manager area link to /admin', (role) => {
+    authState.value = { user: { name: 'Pat', role }, loading: false, logout };
     renderNavbar();
 
-    expect(screen.getByRole('link', { name: 'Deliveries' })).toHaveAttribute('href', '/manager/deliveries');
-    expect(screen.getByRole('link', { name: 'Comments' })).toHaveAttribute('href', '/manager/comments');
+    expect(screen.getByRole('link', { name: 'Manager area' })).toHaveAttribute('href', '/admin');
   });
 
-  test('customer: no manager links', () => {
-    authState.value = { user: { name: 'Ada', role: 'customer' }, loading: false, logout };
+  test.each(['customer', 'support_agent'])('%s: no Manager area link', (role) => {
+    authState.value = { user: { name: 'Ada', role }, loading: false, logout };
     renderNavbar();
 
-    expect(screen.queryByRole('link', { name: 'Deliveries' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Comments' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Manager area' })).not.toBeInTheDocument();
   });
 
   test('clicking Log out clears the session and goes to the home page', async () => {

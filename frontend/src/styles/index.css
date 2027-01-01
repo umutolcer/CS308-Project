@@ -1233,6 +1233,104 @@ main.container {
   font-size: 0.8rem;
 }
 
+/* Product management (product manager) */
+.product-add {
+  margin-bottom: 16px;
+}
+
+.product-form {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.product-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+
+.product-form-wide {
+  grid-column: 1 / -1;
+}
+
+.product-form select,
+.product-form textarea,
+.stock-form input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.product-form textarea {
+  resize: vertical;
+}
+
+.product-form select[aria-invalid='true'],
+.product-form textarea[aria-invalid='true'],
+.stock-form input[aria-invalid='true'] {
+  border-color: #b42318;
+}
+
+.product-form-hint {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.product-form-actions,
+.product-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-form-actions {
+  margin-top: 8px;
+}
+
+.product-table tbody th {
+  background-color: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+  white-space: normal;
+}
+
+.product-table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.product-table-model {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.stock-form {
+  display: grid;
+  grid-template-columns: 68px auto;
+  justify-content: start;
+  gap: 8px;
+}
+
+.stock-form input {
+  padding: 8px 10px;
+}
+
+.product-row-error {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
 /* Comment approval (product manager) */
 .comment-list {
   display: grid;
@@ -1279,4 +1377,76 @@ main.container {
 
 .button-reject {
   background-color: #b42318;
+}
+
+/* Manager area (/admin): the sidebar of the role next to the open page */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: var(--color-surface);
+}
+
+.admin-sidebar-title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.admin-sidebar-role {
+  margin: 2px 0 12px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.admin-sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-sidebar a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.admin-sidebar a:hover {
+  background-color: var(--color-bg);
+}
+
+.admin-sidebar a.active {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.admin-content {
+  min-width: 0;
+}
+
+/* On narrow screens the menu goes above the page as a row of links */
+@media (max-width: 720px) {
+  .admin-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-sidebar {
+    position: static;
+  }
+
+  .admin-sidebar ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
 }
