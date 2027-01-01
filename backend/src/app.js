@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 
 const productRoutes = require('./routes/productRoutes');
+const discountRoutes = require('./routes/discountRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -25,6 +26,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/products/:id/comments', productCommentRouter);
 app.use('/api/products', productRoutes);
+app.use('/api/discounts', discountRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/invoices', invoiceListRoutes);
