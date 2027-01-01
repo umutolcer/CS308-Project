@@ -129,7 +129,7 @@ All endpoints are under `/api`. Errors always look like `{ "error": "message" }`
 
 ```
 POST /api/auth/register
-{ "name": "Ada", "email": "ada@example.com", "homeAddress": "Istanbul", "password": "at-least-8-chars" }
+{ "name": "Ada", "email": "ada@example.com", "homeAddress": "Istanbul", "taxId": "1234567890", "password": "at-least-8-chars" }
 -> 201 { "user": { ... } }   400 invalid input   409 email already registered
 
 POST /api/auth/login
@@ -137,7 +137,7 @@ POST /api/auth/login
 -> 200 { "token": "...", "user": { ... } }   401 wrong email or password (same message for both)
 ```
 
-Passwords can be at most 72 bytes. The role is never read from the request; new accounts are customers.
+`taxId` is optional for now and must be 10 or 11 digits; it comes back in `user` from register, login and `me`. Passwords can be at most 72 bytes. The role is never read from the request; new accounts are customers.
 
 ```
 GET /api/auth/me          (needs the Authorization header)
