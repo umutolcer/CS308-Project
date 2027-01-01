@@ -18,6 +18,7 @@ import OrderHistoryPage from './pages/OrderHistoryPage';
 import DeliveryListPage from './pages/DeliveryListPage';
 import CommentApprovalPage from './pages/CommentApprovalPage';
 import RequireRole from './auth/RequireRole';
+import InvoicesPage from './pages/InvoicesPage';
 
 // The router itself lives in main.jsx so tests can wrap App in a MemoryRouter.
 // CartProvider wraps every page, so the navbar, product cards and cart page share one cart.
@@ -49,6 +50,14 @@ export default function App() {
             element={
               <RequireRole roles={['product_manager']}>
                 <CommentApprovalPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="manager/invoices"
+            element={
+              <RequireRole roles={['sales_manager']}>
+                <InvoicesPage />
               </RequireRole>
             }
           />
