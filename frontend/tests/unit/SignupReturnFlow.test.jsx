@@ -32,6 +32,7 @@ async function register(user, email) {
   await user.type(screen.getByLabelText('Name'), 'Ada Lovelace');
   await user.type(screen.getByLabelText('Email'), email);
   await user.type(screen.getByLabelText('Home address'), '1 Main St');
+  await user.type(screen.getByLabelText('Tax ID'), '1234567890');
   await user.type(screen.getByLabelText('Password'), 'longenough');
   await user.click(screen.getByRole('button', { name: 'Register' }));
 }

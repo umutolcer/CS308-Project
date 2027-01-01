@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { validateEmail, validateHomeAddress, validateName, validatePassword } from '../utils/validators';
+import { validateEmail, validateHomeAddress, validateName, validatePassword, validateTaxId, } from '../utils/validators';
 import { registerUser } from '../api/auth';
 import PasswordField from '../components/PasswordField';
 
@@ -12,6 +12,7 @@ export default function RegisterPage() {
     name: '',
     email: '',
     homeAddress: '',
+    taxId: '',
     password: '',
   });
   const [errors, setErrors] = useState({});
@@ -31,6 +32,7 @@ export default function RegisterPage() {
       name: validateName(values.name),
       email: validateEmail(values.email),
       homeAddress: validateHomeAddress(values.homeAddress),
+      taxId: validateTaxId(values.taxId),
       password: validatePassword(values.password),
     };
     setErrors(newErrors);
@@ -42,6 +44,7 @@ export default function RegisterPage() {
         name: values.name.trim(),
         email: values.email.trim(),
         homeAddress: values.homeAddress.trim(),
+        taxId: values.taxId.trim(),
         password: values.password,
       });
       navigate('/login', { state: { registered: true, email: values.email.trim(), ...(from ? { from } : {}) } });
@@ -103,6 +106,23 @@ export default function RegisterPage() {
           />
           <p className="field-error" role={errors.homeAddress ? 'alert' : undefined}>
             {errors.homeAddress}
+          </p>
+        </div>
+
+        <div className="form-field">
+          <label htmlFor="taxId">Tax ID</label>
+          <input
+            id="taxId"
+            name="taxId"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            value={values.taxId}
+            onChange={handleChange}
+            aria-invalid={Boolean(errors.taxId)}
+          />
+          <p className="field-error" role={errors.taxId ? 'alert' : undefined}>
+            {errors.taxId}
           </p>
         </div>
 

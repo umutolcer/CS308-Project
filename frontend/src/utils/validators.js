@@ -1,4 +1,5 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TAX_ID_PATTERN = /^\d{10,11}$/;
 
 export function validateEmail(email) {
   const value = email.trim();
@@ -20,5 +21,12 @@ export function validateName(name) {
 
 export function validateHomeAddress(address) {
   if (!address.trim()) return 'Home address is required';
+  return '';
+}
+
+export function validateTaxId(taxId) {
+  const value = taxId.trim();
+  if (!value) return 'Tax ID is required';
+  if (!TAX_ID_PATTERN.test(value)) return 'Tax ID must be 10 or 11 digits';
   return '';
 }

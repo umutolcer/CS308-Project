@@ -32,7 +32,12 @@ export default function Navbar() {
           {user ? (
             <>
               {/* Staff accounts cannot place orders, so they have no order history */}
-              {canShop(user) && <NavLink to="/orders">My orders</NavLink>}
+              {canShop(user) && (
+                <>
+                  <NavLink to="/orders">My orders</NavLink>
+                  <NavLink to="/profile">Profile</NavLink>
+                </>
+              )}
               {user.role === 'product_manager' && (
                 <>
                   <NavLink to="/manager/deliveries">Deliveries</NavLink>
