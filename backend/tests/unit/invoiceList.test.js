@@ -36,9 +36,15 @@ afterAll(() => {
 
 let viewer;
 let orders;
+let accounts;
 beforeEach(() => {
   viewer = { _id: managerId, role: 'sales_manager' };
   jest.spyOn(User, 'findById').mockImplementation(() => ({ select: async () => viewer }));
+  accounts = {
+    select: jest.fn().mockReturnThis(),
+    lean: jest.fn().mockResolvedValue([]),
+  };
+  jest.spyOn(User, 'find').mockReturnValue(accounts);
   orders = {
     select: jest.fn().mockReturnThis(),
     sort: jest.fn().mockReturnThis(),
@@ -101,10 +107,35 @@ describe('GET /api/invoices', () => {
     ]);
   });
 
-  test('keeps older orders without a saved customer name', async () => {
+  test('keeps the checkout name and looks up missing names by owner in one query', async () => {
+    const otherUser = '665f00000000000000000003';
+    orders.lean.mockResolvedValueOnce([
+      order,
+      { ...order, _id: '672b000000000000000000ac', customerName: undefined },
+      { ...order, _id: '672b000000000000000000ad', user: otherUser, customerName: null },
+      { ...order, _id: '672b000000000000000000ae', customerName: '  ' },
+    ]);
+    // Account results need not come back in invoice order.
+    accounts.lean.mockResolvedValueOnce([
+      { _id: otherUser, name: 'Other Customer' },
+      { _id: order.user, name: 'Current Account Name' },
+    ]);
+
+    const res = await list().expect(200);
+    expect(res.body.invoices.map(invoice => invoice.customerName)).toEqual([
+      order.customerName, 'Current Account Name', 'Other Customer', 'Current Account Name',
+    ]);
+    expect(orders.select).toHaveBeenCalledWith(expect.stringMatching(/\buser\b/));
+    expect(User.find).toHaveBeenCalledTimes(1);
+    expect(User.find).toHaveBeenCalledWith({ _id: { $in: [order.user, otherUser] } });
+    expect(accounts.select).toHaveBeenCalledWith('name');
+    expect(res.body.invoices[1]).not.toHaveProperty('user');
+  });
+
+  test('uses the PDF fallback when an older order belongs to a deleted account', async () => {
     orders.lean.mockResolvedValueOnce([{ ...order, customerName: undefined }]);
     const res = await list().expect(200);
-    expect(res.body.invoices[0].customerName).toBeNull();
+    expect(res.body.invoices[0].customerName).toBe('Customer account unavailable');
   });
 
   test.each(['sales_manager', 'product_manager'])(
@@ -116,6 +147,7 @@ describe('GET /api/invoices', () => {
         $gte: new Date('2026-12-01T00:00:00Z'), $lt: new Date('2027-01-01T00:00:00Z'),
       } });
       expect(orders.sort).toHaveBeenCalledWith({ createdAt: -1, _id: -1 });
+      expect(User.find).not.toHaveBeenCalled();
       expect(res.body.invoices).toEqual([{
         orderId: order._id,
         invoiceNumber: 'INV-672B000000000000000000AB',
