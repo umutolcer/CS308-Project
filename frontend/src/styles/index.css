@@ -856,6 +856,58 @@ main.container {
   border-radius: 12px;
 }
 
+/* Wish list */
+.wishlist-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.product-detail-actions .wishlist-toggle {
+  margin-left: 0;
+}
+
+.wishlist-button {
+  display: inline-flex;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-surface);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.wishlist-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.wishlist-button:hover:not(:disabled),
+.wishlist-button[aria-pressed='true'] {
+  color: #d92d20;
+}
+
+.wishlist-button[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.wishlist-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.wishlist-error {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+  color: #b42318;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
 /* Product detail actions */
 .product-detail-actions {
   display: flex;

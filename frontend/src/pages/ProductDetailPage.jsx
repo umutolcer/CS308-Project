@@ -5,6 +5,7 @@ import placeholderImage from '../assets/product-placeholder.svg';
 import { formatPrice } from '../utils/formatPrice';
 import RatingSummary from '../components/RatingSummary';
 import ProductReviews from '../components/ProductReviews';
+import WishlistButton from '../components/WishlistButton';
 import { useCart } from '../cart/cartContext';
 import { isLowStock, stockLabel } from '../utils/stockLabel';
 
@@ -142,6 +143,7 @@ export default function ProductDetailPage() {
             {quantityInCart > 0 && (
               <span className="product-detail-in-cart">{quantityInCart} in cart</span>
             )}
+            <WishlistButton product={product} />
           </div>
 
           <dl className="product-detail-list">
