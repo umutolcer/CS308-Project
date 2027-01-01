@@ -180,6 +180,20 @@ PATCH /api/orders/<orderId>/status        (product managers only)
 - The status only moves forward one step: `processing` to `in-transit` to `delivered`. Anything else is a 409 (for example skipping a step, going back, or repeating the current status), and two requests at the same time cannot both succeed.
 - 401 without a token, 403 for every other role, 404 for an unknown order, 400 for an invalid id or status.
 
+### Prices and discounts (sales managers)
+
+```
+PATCH /api/products/<id>/price        { "price": 1200 }
+-> 200 { "product": { "_id": "...", "name": "...", "listPrice": 1200, "price": 1200, "discountRate": 0 } }
+
+POST /api/discounts                   { "productIds": ["<id>", "<id>"], "rate": 20 }
+-> 200 { "products": [ { "_id": "...", "name": "...", "listPrice": 1000, "price": 800, "discountRate": 20 } ], "notified": 1 }
+```
+
+- `price` is what customers pay; `listPrice` is the price before the discount. Discounts do not stack, `rate` 0 removes one, and the highest rate is 90.
+- Customers whose wish list has a product that became cheaper get one email (`notified` is how many). The discount is saved even if the email fails.
+- 401 without a token, 403 for other roles, 400 for a bad price, rate or id, 404 for an unknown product (then nothing changes).
+
 ### Placing an order
 
 ```
