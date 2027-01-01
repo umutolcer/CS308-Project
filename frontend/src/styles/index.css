@@ -58,6 +58,7 @@ main.container {
   align-items: center;
   justify-content: space-between;
   height: 64px;
+  column-gap: 16px;
 }
 
 .navbar-brand {
