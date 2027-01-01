@@ -89,6 +89,8 @@ Other scripts:
 
 Secrets are never committed. Each app will include a `.env.example` file; copy it to `.env` and fill in your own values.
 
+`CLIENT_ORIGIN` in `backend/.env` is the address of the website that may use the API (default `http://localhost:5173`). Browsers block every other site.
+
 ## Running Tests
 
 Install dependencies in each app once (`npm install` inside `backend/` and `frontend/`), then from the repository root:
@@ -135,7 +137,10 @@ POST /api/auth/register
 POST /api/auth/login
 { "email": "ada@example.com", "password": "at-least-8-chars" }
 -> 200 { "token": "...", "user": { ... } }   401 wrong email or password (same message for both)
+                                              429 too many wrong passwords
 ```
+
+After 10 wrong passwords for one account from the same address, login answers 429 for up to 15 minutes. Successful logins do not count.
 
 Passwords can be at most 72 bytes. The role is never read from the request; new accounts are customers.
 

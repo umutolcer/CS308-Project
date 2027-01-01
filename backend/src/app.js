@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 
+const { getAllowedOrigins } = require('./config/corsOptions');
 const productRoutes = require('./routes/productRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const notFound = require('./middleware/notFound');
@@ -15,7 +17,9 @@ const { productCommentRouter, commentRouter } = require('./routes/commentRoutes'
 
 const app = express();
 
-app.use(cors());
+// Security headers, for example against guessing file types and framing
+app.use(helmet());
+app.use(cors({ origin: getAllowedOrigins() }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
