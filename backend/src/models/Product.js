@@ -82,6 +82,21 @@ const productSchema = new mongoose.Schema({
         min: [0, 'Price cannot be negative'],
     },
 
+    // `price` is what the customer pays. The sales manager sets `listPrice` and a
+    // discount in percent, and `price` is calculated from the two. Products that
+    // were never priced this way have no listPrice and no discount.
+    listPrice: {
+        type: Number,
+        min: [0, 'List price cannot be negative'],
+    },
+
+    discountRate: {
+        type: Number,
+        default: 0,
+        min: [0, 'Discount cannot be negative'],
+        max: [90, 'Discount cannot be above 90 percent'],
+    },
+
     warrantyStatus: {
         // `true` means the product has warranty coverage; `false` means it does not.
         type: Boolean,
