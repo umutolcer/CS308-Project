@@ -104,7 +104,7 @@ function OrderList() {
 
   if (orders.length === 0) {
     return (
-      <div className="status-message">
+      <div className="status-message status-empty">
         <p>You have no orders yet.</p>
         <Link to="/" className="button">
           Start shopping
@@ -138,7 +138,7 @@ export default function OrderHistoryPage() {
       )}
 
       {!loading && !user && (
-        <div className="status-message">
+        <div className="status-message status-empty">
           <p>Log in to see your orders.</p>
           <Link to="/login" className="button">
             Log in

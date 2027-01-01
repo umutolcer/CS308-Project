@@ -6,7 +6,7 @@ import { useCart } from '../cart/cartContext';
 import { formatPrice } from '../utils/formatPrice';
 
 function CartRow({ item, onChangeQuantity, onRemove }) {
-    // Seed images come from an external service, so fall back if one fails to load
+    // Staff can enter any image address, so fall back if one fails to load
     const [imageFailed, setImageFailed] = useState(false);
     const imageSrc = item.imageUrl && !imageFailed ? item.imageUrl : placeholderImage;
     const atMax = item.quantity >= item.quantityInStock;
@@ -70,7 +70,7 @@ export default function CartPage() {
 
     if (items.length === 0) {
         return (
-            <section className="status-message cart-empty">
+            <section className="status-message status-empty">
                 <h1>Your cart</h1>
                 <p>Your cart is empty.</p>
                 <Link to="/" className="button">

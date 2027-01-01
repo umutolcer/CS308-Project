@@ -83,7 +83,7 @@ export default function HomePage() {
       )}
 
       {status === 'ready' && groups.length === 0 && (
-        <p className="status-message">No products available yet.</p>
+        <p className="status-message status-empty">No products available yet.</p>
       )}
 
       {status === 'ready' && groups.length > 0 && (
@@ -98,7 +98,7 @@ export default function HomePage() {
           </div>
 
           {visibleGroups.length === 0 && (
-            <p className="status-message">No products found in this category.</p>
+            <p className="status-message status-empty">No products found in this category.</p>
           )}
 
           {visibleGroups.map(({ category, products: categoryProducts }) => (

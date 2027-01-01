@@ -113,7 +113,7 @@ export default function CheckoutPage() {
         if (submitting) return null;
 
         return (
-            <section className="status-message cart-empty">
+            <section className="status-message status-empty">
                 <h1>Checkout</h1>
                 <p>Your cart is empty.</p>
                 <Link to="/" className="button">

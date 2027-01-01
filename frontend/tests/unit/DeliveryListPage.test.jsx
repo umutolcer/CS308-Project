@@ -200,6 +200,25 @@ describe('DeliveryListPage', () => {
     expect(screen.queryByRole('cell', { name: 'D-3' })).not.toBeInTheDocument();
   });
 
+  test('shows a cancelled order without an action and leaves it out of the open deliveries', async () => {
+    const user = userEvent.setup();
+    getDeliveries.mockResolvedValue([
+      makeDelivery(),
+      makeDelivery({ deliveryId: 'D-4', orderId: 'order-4', status: 'cancelled' }),
+    ]);
+    render(<DeliveryListPage />);
+
+    await screen.findByRole('table');
+    expect(within(rowFor('D-4')).getByText('Cancelled')).toBeInTheDocument();
+    expect(within(rowFor('D-4')).queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('1 of 2 deliveries not completed')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Not completed' }));
+
+    expect(screen.getByRole('cell', { name: 'D-1' })).toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'D-4' })).not.toBeInTheDocument();
+  });
+
   test('shows a message when there are no deliveries', async () => {
     getDeliveries.mockResolvedValue([]);
     render(<DeliveryListPage />);

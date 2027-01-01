@@ -23,7 +23,7 @@ export default function ProductDetailPage() {
   const { addItem, getQuantity } = useCart();
   const [state, setState] = useState({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  // Seed images come from an external service, so fall back if one fails to load
+  // Staff can enter any image address, so fall back if one fails to load
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
 
   if (state.status === 'notfound') {
     return (
-      <section className="status-message not-found">
+      <section className="status-message status-empty">
         <h1>Product not found</h1>
         <p>We couldn't find the product you are looking for.</p>
         <Link to="/" className="button">

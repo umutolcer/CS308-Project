@@ -10,7 +10,7 @@ export default function OrderConfirmationPage() {
 
   if (!order) {
     return (
-      <section className="status-message cart-empty">
+      <section className="status-message status-empty">
         <h1>Order confirmation</h1>
         <p>We couldn't find an order to show.</p>
         <Link to="/" className="button">

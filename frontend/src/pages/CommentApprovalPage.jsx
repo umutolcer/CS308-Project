@@ -114,7 +114,7 @@ export default function CommentApprovalPage() {
         <p>Customers only see a comment after you approve it.</p>
       </div>
 
-      {notice && <p role="status" className="status-message">{notice}</p>}
+      {notice && <p role="status" className="comment-notice">{notice}</p>}
 
       {status === 'loading' && (
         <p role="status" className="status-message">
@@ -133,7 +133,7 @@ export default function CommentApprovalPage() {
       )}
 
       {status === 'ready' && comments.length === 0 && (
-        <p className="status-message">No comments are waiting for approval.</p>
+        <p className="status-message status-empty">No comments are waiting for approval.</p>
       )}
 
       {status === 'ready' && comments.length > 0 && (
