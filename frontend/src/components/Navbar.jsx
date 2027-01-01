@@ -37,6 +37,7 @@ export default function Navbar() {
                 <>
                   <NavLink to="/manager/deliveries">Deliveries</NavLink>
                   <NavLink to="/manager/comments">Comments</NavLink>
+                  <NavLink to="/manager/categories">Categories</NavLink>
                 </>
               )}
               <span className="navbar-user">{user.name || user.email}</span>
