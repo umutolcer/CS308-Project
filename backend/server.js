@@ -1,8 +1,10 @@
 require('dotenv').config();
 
+const http = require('http');
 const app = require('./src/app');
 const connectDB = require('./src/config/db');
 const { requireEnv } = require('./src/config/env');
+const { createChatServer } = require('./src/socket/chatSocket');
 
 const PORT = process.env.PORT || 5000;
 
@@ -22,7 +24,11 @@ async function start() {
     process.exit(1);
   }
 
-  app.listen(PORT, () => {
+  // The REST API and the support chat (Socket.IO) share one port
+  const server = http.createServer(app);
+  createChatServer(server);
+
+  server.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`);
   });
 }
