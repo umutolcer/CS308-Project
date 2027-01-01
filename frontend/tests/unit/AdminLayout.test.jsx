@@ -36,6 +36,14 @@ function renderAdmin(path, user) {
               </AdminPage>
             }
           />
+          <Route
+            path="prices"
+            element={
+              <AdminPage path="prices">
+                <h1>Prices page</h1>
+              </AdminPage>
+            }
+          />
         </Route>
         <Route path="/" element={<h1>Home page</h1>} />
         <Route path="/login" element={<h1>Login page</h1>} />
@@ -77,12 +85,12 @@ describe('Manager area', () => {
     expect(screen.getByRole('heading', { name: 'Delivery list' })).toBeInTheDocument();
   });
 
-  test('a sales manager does not see the product manager pages', () => {
+  test('/admin opens the prices page for a sales manager, without the product manager pages', () => {
     // Arrange & Act
     renderAdmin('/admin', salesManager);
 
     // Assert
-    expect(screen.getByRole('heading', { name: 'Manager area' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Prices page' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Deliveries' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Comments' })).not.toBeInTheDocument();
   });
