@@ -2,6 +2,7 @@ import { Link, NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../auth/authContext';
 import { useCart } from '../cart/cartContext';
 import { canShop } from '../utils/roles';
+import { isAdminRole } from '../admin/adminPages';
 
 import SearchBox from './SearchBox';
 
@@ -33,12 +34,7 @@ export default function Navbar() {
             <>
               {/* Staff accounts cannot place orders, so they have no order history */}
               {canShop(user) && <NavLink to="/orders">My orders</NavLink>}
-              {user.role === 'product_manager' && (
-                <>
-                  <NavLink to="/manager/deliveries">Deliveries</NavLink>
-                  <NavLink to="/manager/comments">Comments</NavLink>
-                </>
-              )}
+              {isAdminRole(user.role) && <NavLink to="/admin">Manager area</NavLink>}
               <span className="navbar-user">{user.name || user.email}</span>
               <button type="button" className="navbar-logout" onClick={handleLogout}>
                 Log out

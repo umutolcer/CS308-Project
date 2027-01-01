@@ -4,8 +4,8 @@ import { Link } from 'react-router';
 import placeholderImage from '../assets/product-placeholder.svg';
 import { useAuth } from '../auth/authContext';
 import { useCart } from '../cart/cartContext';
-import { formatPrice } from '../utils/formatPrice';
 import { canShop } from '../utils/roles';
+import ProductPrice from './ProductPrice';
 
 export default function ProductCard({ product }) {
   // Seed images come from an external service, so fall back if one fails to load
@@ -31,7 +31,7 @@ export default function ProductCard({ product }) {
         />
         <div className="product-card-body">
           <h3 className="product-card-name">{product.name}</h3>
-          <p className="product-card-price">{formatPrice(product.price)}</p>
+          <p className="product-card-price"><ProductPrice product={product} /></p>
           {outOfStock && <span className="badge">Out of stock</span>}
         </div>
       </Link>
