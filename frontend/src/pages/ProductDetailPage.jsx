@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { getProductById } from '../api/products';
 import placeholderImage from '../assets/product-placeholder.svg';
-import { formatPrice } from '../utils/formatPrice';
+import ProductPrice from '../components/ProductPrice';
 import RatingSummary from '../components/RatingSummary';
 import ProductReviews from '../components/ProductReviews';
 import { useCart } from '../cart/cartContext';
@@ -113,7 +113,7 @@ export default function ProductDetailPage() {
 
         <div className="product-detail-info">
           <h1>{product.name}</h1>
-          <p className="product-detail-price">{formatPrice(product.price)}</p>
+          <p className="product-detail-price"><ProductPrice product={product} /></p>
           <RatingSummary average={product.averageRating} count={product.ratingCount} />
 
           {product.description && (

@@ -875,6 +875,78 @@ main.container {
   font-size: 0.9rem;
 }
 
+/* Prices and discounts */
+.old-price {
+  margin-right: 8px;
+  color: var(--color-muted);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+.discount-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  background-color: #fef3f2;
+  color: #b42318;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.discount-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+}
+
+.discount-form p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.discount-form input,
+.price-form input {
+  width: 110px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.discount-form .button:disabled,
+.price-form .button:disabled {
+  background-color: var(--color-border);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.price-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.price-form p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 /* Checkout */
 .cart-actions {
   display: flex;
