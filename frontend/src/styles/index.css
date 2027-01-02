@@ -1280,3 +1280,167 @@ main.container {
 .button-reject {
   background-color: #b42318;
 }
+
+/* Support chat: a button in the corner with the chat window above it */
+.chat-widget {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.chat-toggle {
+  padding: 12px 20px;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgb(29 35 48 / 25%);
+}
+
+.chat-unread {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: #b42318;
+  font-size: 0.8rem;
+}
+
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 32px));
+  height: min(480px, calc(100vh - 100px));
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background-color: var(--color-surface);
+  box-shadow: 0 8px 32px rgb(29 35 48 / 20%);
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chat-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.chat-close {
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: var(--color-muted);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.chat-start {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.chat-start p {
+  margin: 0;
+}
+
+.chat-start label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.chat-start input,
+.chat-form input {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+.chat-status {
+  margin: 0;
+  padding: 8px 16px;
+  background-color: var(--color-bg);
+  font-size: 0.9rem;
+}
+
+.chat-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.chat-message {
+  align-self: flex-start;
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: var(--color-bg);
+}
+
+.chat-message-own {
+  align-self: flex-end;
+  background-color: #e4ecff;
+}
+
+.chat-message-sender {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+/* Keep line breaks, and wrap long words instead of overflowing the window */
+.chat-message-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chat-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-form-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.chat-form .button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
